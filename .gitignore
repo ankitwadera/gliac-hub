@@ -1,0 +1,6 @@
+site/
+pipeline/games_raw.json
+pipeline/games.json
+pipeline/roster_by_team.json
+pipeline/app_full.html
+__pycache__/

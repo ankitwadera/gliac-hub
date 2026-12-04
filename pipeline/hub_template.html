@@ -1,0 +1,1646 @@
+<title>Rabbits Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#F5F3EE; --surface:#FFFFFF; --surface-2:#EFEBE1; --ink:#181510; --ink-dim:#635C4E;
+    --line:#E3DCC9; --accent:#C7811A; --accent-ink:#4A3007; --good:#256B4F; --bad:#B03A2E;
+    --muted:#9C927B; --a:#C7811A; --b:#3A4A63; --shadow: 0 1px 2px rgba(30,24,10,.06), 0 8px 24px rgba(30,24,10,.06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15130F; --surface:#1E1B15; --surface-2:#262119; --ink:#F1ECDD; --ink-dim:#B3AA92;
+      --line:#38321F; --accent:#E7A93D; --accent-ink:#FCEBC7; --good:#4FB98B; --bad:#E17862;
+      --muted:#7C7360; --a:#E7A93D; --b:#8FA6C7; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15130F; --surface:#1E1B15; --surface-2:#262119; --ink:#F1ECDD; --ink-dim:#B3AA92;
+    --line:#38321F; --accent:#E7A93D; --accent-ink:#FCEBC7; --good:#4FB98B; --bad:#E17862;
+    --muted:#7C7360; --a:#E7A93D; --b:#8FA6C7; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:14px; line-height:1.45;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .wrap{ max-width:1240px; margin:0 auto; padding:0 16px 48px; }
+  h1,h2,h3{ font-family:'Barlow Condensed',system-ui,sans-serif; font-weight:700; margin:0; letter-spacing:.01em; }
+  .num{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+  .eyebrow{ font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.14em; font-size:11px; color:var(--muted); font-weight:600; }
+
+  header.top{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+    background:var(--bg); border-bottom:1px solid var(--line); padding-block:14px;
+  }
+  .brandrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand .mark{
+    width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;flex:none;
+  }
+  .brand .sub{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+
+  .controls{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  select, .scopebtns button{
+    font-family:'IBM Plex Sans',sans-serif; font-size:13px; padding:7px 10px; border-radius:8px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  }
+  .scopebtns{ display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:2px; }
+  .scopebtns button{ border:none; border-radius:999px; padding:6px 14px; background:transparent; cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase; font-size:12px; letter-spacing:.05em; color:var(--ink-dim); }
+  .scopebtns button.active{ background:var(--surface-2); color:var(--ink); }
+
+  nav.tabs{ display:flex; gap:4px; overflow-x:auto; margin-top:12px; padding-bottom:2px; }
+  nav.tabs::-webkit-scrollbar{ display:none; }
+  nav.tabs button{
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:.06em;
+    font-size:13px; white-space:nowrap; padding:8px 14px; border-radius:999px; border:1px solid transparent;
+    background:transparent; color:var(--ink-dim); cursor:pointer;
+  }
+  nav.tabs button.active{ background:var(--surface-2); color:var(--ink); border-color:var(--line); }
+  nav.tabs button:hover{ color:var(--ink); }
+
+  .hero{
+    display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center;
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--shadow);
+    margin-top:18px;
+  }
+  .hero .side{ text-align:center; }
+  .hero .side .tname{ font-size:18px; text-transform:uppercase; }
+  .hero .side.a .tname{ color:var(--a); }
+  .hero .side.b .tname{ color:var(--b); }
+  .hero .side .score{ font-size:52px; line-height:1; margin-top:2px; }
+  .hero .mid{ text-align:center; }
+  .hero .mid .vs{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.15em; }
+  .hero .mid .meta{ font-size:11px; color:var(--muted); margin-top:6px; }
+  .hero .result{
+    display:inline-block; margin-top:8px; font-family:'Barlow Condensed',sans-serif; font-weight:700;
+    font-size:12px; text-transform:uppercase; letter-spacing:.08em; padding:3px 10px; border-radius:999px;
+  }
+  .result.win{ background:color-mix(in srgb, var(--good) 18%, transparent); color:var(--good); }
+  .result.loss{ background:color-mix(in srgb, var(--bad) 18%, transparent); color:var(--bad); }
+
+  .periodrow{ display:flex; justify-content:center; gap:0; margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+  .periodrow table{ border-collapse:collapse; }
+  .periodrow td,.periodrow th{ padding:2px 12px; text-align:center; font-size:12px; }
+  .periodrow th{ color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-family:'Barlow Condensed',sans-serif; }
+  .periodrow td.teamlabel, .periodrow th.teamlabel{ text-align:left; font-weight:600; }
+
+  .tilerow{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-top:16px; }
+  .tile{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .tile .eyebrow{ margin-bottom:4px; }
+  .tile .v{ font-size:22px; }
+  .tile .v small{ font-size:12px; color:var(--muted); font-family:'IBM Plex Sans',sans-serif; }
+
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--shadow); margin-bottom:16px; }
+  .card h2{ font-size:19px; text-transform:uppercase; margin-bottom:2px; }
+  .card .desc{ font-size:12px; color:var(--muted); margin-bottom:12px; }
+
+  .teamtoggle{ display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:2px; margin-bottom:12px; }
+  .teamtoggle button{
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase; font-size:12px; letter-spacing:.05em;
+    padding:6px 14px; border-radius:999px; border:none; background:transparent; color:var(--ink-dim); cursor:pointer;
+  }
+  .teamtoggle button.active.a{ background:var(--a); color:#221503; }
+  .teamtoggle button.active.b{ background:var(--b); color:#0c1420; }
+
+  .tblwrap{ overflow-x:auto; }
+  table.stat{ border-collapse:collapse; width:100%; min-width:640px; }
+  table.stat th, table.stat td{ padding:7px 9px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  table.stat thead th{
+    text-align:right; font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.04em;
+    font-size:11px; color:var(--muted); cursor:pointer; user-select:none; position:sticky; top:0; background:var(--surface);
+  }
+  table.stat thead th:first-child, table.stat thead th.namecell, table.stat thead th.teamcell,
+  table.stat thead th.shirtcell, table.stat thead th.poscell{ text-align:left; }
+  table.stat td{ text-align:right; font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  table.stat td:first-child{ text-align:left; font-family:'IBM Plex Sans',sans-serif; font-weight:600; white-space:nowrap; }
+  table.stat td.namecell, table.stat td.teamcell{ text-align:left; font-family:'IBM Plex Sans',sans-serif; font-weight:600; white-space:nowrap; }
+  table.stat td.shirtcell{ text-align:center; font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:11.5px; }
+  table.stat td.poscell{ text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--muted); font-size:11.5px; }
+
+  /* freeze first column so it stays visible while scrolling stats horizontally */
+  table.stat th:first-child, table.stat td:first-child{
+    position:sticky; left:0; z-index:2; background:var(--surface);
+    box-shadow: 2px 0 4px -2px rgba(0,0,0,.15);
+  }
+  table.stat thead th:first-child{ z-index:3; }
+  table.stat tbody tr:hover td:first-child{ background:var(--surface-2); }
+  table.stat tbody tr.bench td:first-child{ background:var(--surface); }
+  table.stat tbody tr:hover{ background:var(--surface-2); }
+  table.stat tbody tr.bench td:first-child::after{ content:" (b)"; color:var(--muted); font-weight:400; font-size:10px; }
+
+  /* freeze2: pin the first TWO columns (e.g. Team + Player) while scrolling stats */
+  .freeze2 table.stat th:first-child, .freeze2 table.stat td:first-child{ min-width:120px; max-width:120px; width:120px; }
+  .freeze2 table.stat th:nth-child(2), .freeze2 table.stat td:nth-child(2){
+    position:sticky; left:120px; z-index:2; background:var(--surface);
+    box-shadow: 2px 0 4px -2px rgba(0,0,0,.15); min-width:130px; max-width:130px; width:130px;
+  }
+  .freeze2 table.stat th:nth-child(2), .freeze2 table.stat td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
+  .freeze2 table.stat thead th:nth-child(2){ z-index:3; }
+  .freeze2 table.stat tbody tr:hover td:nth-child(2){ background:var(--surface-2); }
+  .freeze2 table.stat tbody tr.bench td:nth-child(2){ background:var(--surface); }
+  /* wide2: second sticky column holds a long string (e.g. a 5-player lineup name) instead of a short player name */
+  .freeze2.wide2 table.stat th:nth-child(2), .freeze2.wide2 table.stat td:nth-child(2){
+    left:120px; min-width:260px; max-width:260px; width:260px;
+  }
+  table.stat th.sort-asc::after{ content:" \2191"; }
+  table.stat th.sort-desc::after{ content:" \2193"; }
+  .pos-hint{ font-size:11px; color:var(--muted); margin:6px 2px 0; }
+
+  .qgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media (max-width:640px){ .qgrid{ grid-template-columns:repeat(2,1fr);} }
+  .qcard{ background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .qcard .qh{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .qcard .qh .qn{ font-size:16px; text-transform:uppercase; }
+  .qcard .qscore{ font-family:'IBM Plex Mono',monospace; font-size:13px; }
+  .ffrow{ display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11.5px; }
+  .ffrow .lbl{ width:56px; color:var(--muted); flex:none; }
+  .ffbar{ flex:1; height:7px; border-radius:4px; background:var(--line); position:relative; overflow:hidden; }
+  .ffbar span{ position:absolute; top:0; bottom:0; left:0; border-radius:4px; }
+  .ffbar span.a{ background:var(--a); }
+  .ffbar span.b{ background:var(--b); }
+  .ffval{ width:38px; text-align:right; font-family:'IBM Plex Mono',monospace; flex:none; }
+
+  .oobar-row{ display:grid; grid-template-columns:120px 1fr 90px 60px; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); font-size:12px; }
+  .oobar{ position:relative; height:20px; background:var(--line); border-radius:5px; overflow:visible; }
+  .oobar .mid{ position:absolute; left:50%; top:-3px; bottom:-3px; width:1px; background:var(--muted); }
+  .oobar .bar{ position:absolute; top:2px; bottom:2px; border-radius:4px; }
+  .oobar .bar.pos{ background:var(--good); left:50%; }
+  .oobar .bar.neg{ background:var(--bad); right:50%; }
+  .oobar-row .mn{ text-align:right; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:11px; }
+
+  .flowchart{ width:100%; height:220px; }
+  .flow-legend{ display:flex; gap:16px; font-size:11.5px; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
+  .flow-legend .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+
+  details.qlog{ border:1px solid var(--line); border-radius:10px; margin-bottom:8px; background:var(--surface-2); }
+  details.qlog summary{ cursor:pointer; padding:10px 12px; font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; font-weight:600; font-size:13px; letter-spacing:.04em; }
+  .playline{ display:grid; grid-template-columns:44px 1fr 70px; gap:8px; padding:5px 12px; font-size:12px; border-top:1px solid var(--line); }
+  .playline .clock{ font-family:'IBM Plex Mono',monospace; color:var(--muted); }
+  .playline .score{ text-align:right; font-family:'IBM Plex Mono',monospace; }
+  .playline.a-p{ border-left:3px solid var(--a); }
+  .playline.b-p{ border-left:3px solid var(--b); }
+
+  .rec-block{ margin-bottom:16px; }
+  .rec-block h3{ font-size:15px; text-transform:uppercase; margin-bottom:8px; color:var(--accent); }
+  .rec-block ul{ margin:0; padding-left:18px; }
+  .rec-block li{ margin-bottom:8px; line-height:1.55; }
+  .rec-headline{ font-size:15px; font-weight:600; margin-bottom:16px; padding:12px 14px; background:var(--surface-2); border-radius:10px; border-left:3px solid var(--accent); }
+
+  .footnote{ font-size:11px; color:var(--muted); margin-top:18px; line-height:1.6; }
+
+  .pagebtns{ display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:2px; }
+  .pagebtns button{ border:none; border-radius:999px; padding:6px 14px; background:transparent; cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase; font-size:12px; letter-spacing:.05em; color:var(--ink-dim); }
+  .pagebtns button.active{ background:var(--accent); color:var(--accent-ink); }
+
+  .rankbadge{ display:inline-block; min-width:17px; padding:0 4px; margin-left:6px; border-radius:5px; font-family:'Barlow Condensed',sans-serif;
+    font-size:10px; font-weight:700; text-align:center; line-height:15px; vertical-align:middle; }
+  .rank-1{ background:color-mix(in srgb, var(--good) 22%, transparent); color:var(--good); }
+  .rank-last{ background:color-mix(in srgb, var(--bad) 20%, transparent); color:var(--bad); }
+  .rank-mid{ background:var(--line); color:var(--ink-dim); }
+  table.stat td.teamcell{ font-weight:700; }
+  .tagbadge{ display:inline-block; font-size:10px; font-weight:600; padding:2px 7px; border-radius:999px; margin:0 3px 0 0; white-space:nowrap; }
+  .tag-paint{ background:color-mix(in srgb, #d98c2b 20%, transparent); color:#d98c2b; }
+  .tag-reb{ background:color-mix(in srgb, var(--a) 20%, transparent); color:var(--a); }
+  .tag-3pt{ background:color-mix(in srgb, var(--good) 20%, transparent); color:var(--good); }
+  .tag-weak{ background:color-mix(in srgb, var(--bad) 18%, transparent); color:var(--bad); }
+
+  @media print{
+    @page{ size: landscape; margin: 10mm; }
+    body{ background:#fff !important; color:#111 !important; }
+    .top, #tabs, .pagebtns, .scopebtns, #teamSelect, #gameSelect, .footnote, .no-print,
+    .teamtoggle, .pos-hint{ display:none !important; }
+    .wrap{ max-width:none !important; padding:0 !important; }
+    .card{ box-shadow:none !important; border:1px solid #999 !important; break-inside:avoid; page-break-inside:avoid; background:#fff !important; }
+    table.stat th, table.stat td{ position:static !important; box-shadow:none !important; background:#fff !important; color:#111 !important; }
+    table.stat{ min-width:0 !important; font-size:10px !important; }
+    .tblwrap{ overflow:visible !important; }
+    a[href]:after{ content:""; }
+  }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow">
+      <div class="brand">
+        <div class="mark" id="brandMark">SR</div>
+        <div>
+          <div id="brandName" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;line-height:1;">Team Hub</div>
+          <div class="sub">Scouting &amp; Analytics</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="pagebtns" id="pageBtns">
+          <button data-page="team">Team Hub</button>
+          <button data-page="rankings">Rankings</button>
+          <button data-page="players">Player Stats</button>
+        </div>
+        <select id="teamSelect"></select>
+        <div class="scopebtns" id="scopeBtns">
+          <button data-scope="game">Game</button>
+          <button data-scope="season">Season</button>
+        </div>
+        <select id="gameSelect"></select>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <main id="app"></main>
+
+  <p class="footnote" id="footnote"></p>
+</div>
+
+<script>
+const GAMES = __GAME_DATA__;
+
+const GAME_TABS = [
+  {id:'overview', label:'Overview'}, {id:'box', label:'Box Score'}, {id:'advanced', label:'Advanced'},
+  {id:'quarters', label:'Quarters'}, {id:'lineups', label:'Lineups'}, {id:'onoff', label:'On / Off'},
+  {id:'flow', label:'Game Flow'}, {id:'reco', label:'Recommendations'},
+];
+const SEASON_TABS = [
+  {id:'overview', label:'Overview'}, {id:'boxtotals', label:'Box — Totals'}, {id:'boxpergame', label:'Box — Per Game'},
+  {id:'boxadv', label:'Box — Advanced'},
+  {id:'lineups', label:'Lineups'}, {id:'onoff', label:'On / Off'}, {id:'reco', label:'Recommendations'},
+];
+
+function allTeams(){
+  const map = new Map();
+  GAMES.forEach((g,gi)=>{
+    ['1','2'].forEach(tno=>{
+      const name = g.teams[tno].name;
+      if(!map.has(name)) map.set(name, []);
+      map.get(name).push({gi, tno});
+    });
+  });
+  return map;
+}
+const TEAM_MAP = allTeams();
+const TEAM_NAMES = [...TEAM_MAP.keys()];
+
+let state = { page:'team', team: TEAM_NAMES.includes('Svendborg Rabbits') ? 'Svendborg Rabbits' : TEAM_NAMES[0],
+              scope:'game', gi: null, tab:'overview', rankTab:'standings', playersTab:'totals', vsAbove:false,
+              lineupMinFilter: 0.3, seasonLineupMinFilter: 0.3, leagueLineupMinFilter: 2, leaguePlayerMinFilter: 0 };
+function initGi(){
+  const entries = TEAM_MAP.get(state.team);
+  state.gi = entries[entries.length-1].gi;
+}
+initGi();
+
+function fmtPct(v){ return (v===undefined||v===null||isNaN(v))?'—':v.toFixed(2); }
+function sign(v){ v = +v.toFixed(1); return v>0?('+'+v):(''+v); }
+function otherTno(tno){ return tno==='1'?'2':'1'; }
+
+/* ---------- standings + "vs teams above .500" ---------- */
+const MONTHS = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function parseGameDate(s){
+  const m = /^(\w{3})\w*\.? (\d{1,2}), (\d{4})/.exec(s||'');
+  return m ? new Date(+m[3], MONTHS[m[1]]||0, +m[2]).getTime() : 0;
+}
+/* Team "1" in the FIBA feed is the home side (confirmed against basketligaen.dk game-info). */
+function computeStandings(){
+  const rec = {};
+  TEAM_NAMES.forEach(n=>{ rec[n] = {team:n, w:0, l:0, hw:0, hl:0, aw:0, al:0, pf:0, pa:0, results:[]}; });
+  GAMES.map((g,gi)=>({g,gi})).sort((a,b)=> (parseGameDate(a.g.date)-parseGameDate(b.g.date)) || (a.gi-b.gi)).forEach(({g,gi})=>{
+    const h = g.teams['1'], a = g.teams['2'];
+    [[h,a,true],[a,h,false]].forEach(([t,o,isHome])=>{
+      const r = rec[t.name], won = t.score>o.score;
+      if(won) r.w++; else r.l++;
+      if(isHome){ if(won) r.hw++; else r.hl++; } else { if(won) r.aw++; else r.al++; }
+      r.pf += t.score; r.pa += o.score;
+      r.results.push({opp:o.name, won, gi});
+    });
+  });
+  const pctOf = (w,l)=> (w+l) ? w/(w+l) : null;
+  const above = new Set(Object.values(rec).filter(r=>r.w>r.l).map(r=>r.team));
+  const rows = Object.values(rec).map(r=>{
+    const gp = r.w+r.l;
+    let vw=0, vl=0;
+    r.results.forEach(x=>{ if(above.has(x.opp)){ if(x.won) vw++; else vl++; } });
+    let strk = '—';
+    if(r.results.length){
+      const last = r.results[r.results.length-1].won; let n=0;
+      for(let i=r.results.length-1;i>=0 && r.results[i].won===last;i--) n++;
+      strk = (last?'W':'L')+n;
+    }
+    return {team:r.team, gp, w:r.w, l:r.l, pct:pctOf(r.w,r.l), hw:r.hw, hl:r.hl, aw:r.aw, al:r.al,
+      home_pct:pctOf(r.hw,r.hl), away_pct:pctOf(r.aw,r.al), vw, vl, vs_pct:pctOf(vw,vl),
+      ppg: gp? r.pf/gp : 0, opp_ppg: gp? r.pa/gp : 0, diff: gp? (r.pf-r.pa)/gp : 0, strk};
+  });
+  rows.sort((a,b)=> ((b.pct||0)-(a.pct||0)) || (b.diff-a.diff) || (b.w-a.w));
+  rows.forEach((r,i)=>{ r.rank = i+1; });
+  return {rows, above};
+}
+function aboveTeams(){ return computeStandings().above; }
+/* keep only the {gi,tno} entries whose opponent is currently above .500 */
+function filterVsAbove(entries){
+  const set = aboveTeams();
+  return entries.filter(e=> set.has(GAMES[e.gi].teams[otherTno(e.tno)].name));
+}
+function fmtRecPct(p){ return p===null||p===undefined ? '—' : (p>=1 ? '1.000' : p.toFixed(3).replace(/^0/,'')); }
+/* The "vs Teams Above .500" filter button shown on every advanced view */
+function vsAboveBar(extra){
+  const on = !!state.vsAbove;
+  const names = [...aboveTeams()];
+  return `<div class="no-print" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <button type="button" id="vsAboveBtn" aria-pressed="${on}"
+      style="font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);cursor:pointer;font-weight:700;
+      background:${on?'var(--a)':'var(--surface-2)'};color:${on?'#221503':'var(--ink)'};">vs Teams Above .500${on?' ✓':''}</button>
+    <span style="font-size:12px;color:var(--muted);">${on
+      ? `Showing only games against teams above .500 (${names.length ? names.join(', ') : 'none yet'}). ${extra||''}`
+      : `Off: all games. Turn on to see every advanced stat only against teams above .500 (${names.length} team${names.length===1?'':'s'} right now).`}</span>
+  </div>`;
+}
+function wireVsAbove(container){
+  const b = container.querySelector('#vsAboveBtn');
+  if(b) b.onclick = ()=>{ state.vsAbove = !state.vsAbove; render(); };
+}
+function curEntry(){ return {gi: state.gi, tno: TEAM_MAP.get(state.team).find(e=>e.gi===state.gi).tno}; }
+
+function buildControls(){
+  const pageBtns = document.getElementById('pageBtns');
+  [...pageBtns.querySelectorAll('button')].forEach(b=>{
+    b.classList.toggle('active', b.dataset.page===state.page);
+    b.onclick = ()=>{ state.page = b.dataset.page; render(); };
+  });
+
+  const onRankings = state.page==='rankings';
+  const onPlayers = state.page==='players';
+  const hideTeamControls = onRankings || onPlayers;
+  document.getElementById('teamSelect').style.display = hideTeamControls ? 'none' : '';
+  document.getElementById('scopeBtns').style.display = hideTeamControls ? 'none' : '';
+  document.getElementById('gameSelect').style.display = (hideTeamControls || state.scope!=='game') ? 'none' : '';
+
+  if(onRankings){
+    document.getElementById('brandName').textContent = 'League Rankings';
+    document.getElementById('brandMark').textContent = 'RK';
+    return;
+  }
+  if(onPlayers){
+    document.getElementById('brandName').textContent = 'Player Stats';
+    document.getElementById('brandMark').textContent = 'PL';
+    return;
+  }
+
+  const teamSel = document.getElementById('teamSelect');
+  teamSel.innerHTML = TEAM_NAMES.map(n=>`<option value="${n}" ${n===state.team?'selected':''}>${n}</option>`).join('');
+  teamSel.onchange = ()=>{ state.team = teamSel.value; initGi(); state.tab='overview'; render(); };
+
+  document.getElementById('brandName').textContent = state.team;
+  document.getElementById('brandMark').textContent = state.team.split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase();
+
+  const scopeBtns = document.getElementById('scopeBtns');
+  [...scopeBtns.querySelectorAll('button')].forEach(b=>{
+    b.classList.toggle('active', b.dataset.scope===state.scope);
+    b.onclick = ()=>{ state.scope = b.dataset.scope; state.tab='overview'; render(); };
+  });
+
+  const gameSel = document.getElementById('gameSelect');
+  const entries = TEAM_MAP.get(state.team);
+  gameSel.style.display = state.scope==='game' ? '' : 'none';
+  gameSel.innerHTML = entries.map(e=>{
+    const g = GAMES[e.gi], opp = g.teams[otherTno(e.tno)].name;
+    return `<option value="${e.gi}" ${e.gi===state.gi?'selected':''}>${g.date} vs ${opp}</option>`;
+  }).join('');
+  gameSel.onchange = ()=>{ state.gi = +gameSel.value; render(); };
+}
+
+const RANK_TABS = [
+  {id:'standings', label:'Standings'}, {id:'totals', label:'Totals'}, {id:'pergame', label:'Per Game'},
+  {id:'adv_off', label:'Advanced — Offense'}, {id:'adv_def', label:'Advanced — Defense'},
+  {id:'players', label:'Player Rankings'}, {id:'lineups', label:'Lineup Rankings'},
+];
+const PLAYER_TABS = [
+  {id:'totals', label:'Totals'}, {id:'pergame', label:'Per Game'}, {id:'advanced', label:'Advanced'},
+];
+
+function buildTabs(){
+  const nav = document.getElementById('tabs');
+  if(state.page==='rankings'){
+    nav.style.display = '';
+    nav.innerHTML = RANK_TABS.map(t=>`<button data-tab="${t.id}" class="${t.id===state.rankTab?'active':''}">${t.label}</button>`).join('');
+    [...nav.querySelectorAll('button')].forEach(b=>{ b.onclick = ()=>{ state.rankTab=b.dataset.tab; render(); }; });
+    return;
+  }
+  if(state.page==='players'){
+    nav.style.display = '';
+    nav.innerHTML = PLAYER_TABS.map(t=>`<button data-tab="${t.id}" class="${t.id===state.playersTab?'active':''}">${t.label}</button>`).join('');
+    [...nav.querySelectorAll('button')].forEach(b=>{ b.onclick = ()=>{ state.playersTab=b.dataset.tab; render(); }; });
+    return;
+  }
+  const tabs = state.scope==='game' ? GAME_TABS : SEASON_TABS;
+  nav.innerHTML = tabs.map(t=>`<button data-tab="${t.id}" class="${t.id===state.tab?'active':''}">${t.label}</button>`).join('');
+  [...nav.querySelectorAll('button')].forEach(b=>{ b.onclick = ()=>{ state.tab=b.dataset.tab; render(); }; });
+}
+
+/* ---------- lineups toolbar: minutes filter + real PDF export ---------- */
+
+/* Artifacts render inside a sandboxed frame where window.print() is often silently
+   blocked, so we build an actual .pdf file client-side and hand it to the viewer via
+   the platform's "downloads" capability — a real file download, no print dialog
+   required. The PDF is built by screenshotting the actual rendered table (html2canvas)
+   and embedding that image, rather than re-typesetting the cell text with jsPDF's
+   built-in font: those fonts only cover Latin-1, so emoji and symbols like the "−" in
+   the Strengths badges came out as corrupted glyphs. A screenshot renders exactly what
+   the browser renders — emoji, colors, badge pills — with no font-coverage issue.
+   If html2canvas is unavailable, we fall back to the old text-table PDF (autoTable),
+   then to a self-contained HTML file that auto-opens print-to-PDF, and finally to
+   calling window.print() directly on this page. */
+let downloadsCap = null;
+if(window.claude && typeof window.claude.use === 'function'){
+  window.claude.use('downloads').then(d=>{ downloadsCap = d; }).catch(()=>{});
+}
+
+/* jsPDF's built-in fonts (Helvetica etc.) only cover the Windows-1252 code page —
+   that includes accented Latin letters and even the em dash, which is why "Sørensen"
+   and titles with "—" came out fine, but emoji and symbols outside CP1252 (like the
+   "−" minus sign we tried as a stand-in) render as corrupted glyphs. Strip anything
+   outside that safe range before it reaches jsPDF's text-table renderer — used only
+   by the text-based PDF fallback below, so the primary screenshot export still shows
+   real emoji, and this fallback degrades to plain readable labels instead of garbage. */
+function sanitizeForPdfText(s){
+  return String(s).replace(/[‒-―]/g, '-').replace(/[^\u0000-ɏ]/gu, ' ').replace(/\s+/g,' ').trim();
+}
+function tableToAoA(table){
+  const head = [...table.querySelectorAll('thead th')].map(th=>sanitizeForPdfText(th.textContent));
+  const body = [...table.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>sanitizeForPdfText(td.textContent)));
+  return {head, body};
+}
+
+/* Screenshot the table (forced to light theme so it prints cleanly) and lay the
+   resulting image into a landscape PDF, slicing it across multiple pages if it's
+   taller than one page. This is what actually preserves the emoji/badge styling —
+   the text-table PDF below can only ever show plain sanitized text. */
+async function buildPdfBlobFromScreenshot(title, subtitle, table){
+  if(typeof window.html2canvas !== 'function') return null;
+  const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+  if(!jsPDFCtor) return null;
+
+  const target = table.closest('.tblwrap') || table;
+  const root = document.documentElement;
+  const prevTheme = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', 'light');
+  // html2canvas (1.4.1) predates the CSS `color-mix()` function and can throw or mis-paint
+  // on it; several badge/rank classes use color-mix() for their background. Resolve those
+  // to plain rgb(a) via getComputedStyle up front and bake them onto the cloned nodes as
+  // inline styles in onclone, so html2canvas never has to parse color-mix() itself.
+  const BADGE_SELECTOR = '.tagbadge, .rankbadge, .result';
+  let originalBadges = [];
+  try{ originalBadges = [...target.querySelectorAll(BADGE_SELECTOR)]; }catch(e){}
+  let canvas;
+  try{
+    canvas = await window.html2canvas(target, {
+      backgroundColor: '#ffffff', scale: 2, useCORS: true,
+      width: target.scrollWidth, height: target.scrollHeight,
+      windowWidth: target.scrollWidth,
+      onclone: (clonedDoc, clonedEl) => {
+        try{
+          const clonedBadges = [...(clonedEl||clonedDoc).querySelectorAll(BADGE_SELECTOR)];
+          originalBadges.forEach((el, i)=>{
+            const c = clonedBadges[i];
+            if(!c) return;
+            const cs = window.getComputedStyle(el);
+            c.style.backgroundImage = 'none';
+            c.style.backgroundColor = cs.backgroundColor;
+            c.style.color = cs.color;
+          });
+        }catch(e){ /* best-effort — fall through to whatever html2canvas renders */ }
+      },
+    });
+  } finally {
+    if(prevTheme===null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', prevTheme);
+  }
+  if(!canvas || !canvas.width || !canvas.height) return null;
+
+  const doc = new jsPDFCtor({orientation:'landscape', unit:'pt', format:'letter'});
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const marginX = 24, marginBottom = 18, headerH = 52, topMargin = 18;
+  doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(20); doc.text(title, marginX, 26);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90); doc.text(subtitle, marginX, 40);
+
+  const usableW = pageW - marginX*2;
+  const scale = usableW / canvas.width; // px -> pt at full page width
+  let renderedPx = 0;
+  let first = true;
+  while(renderedPx < canvas.height){
+    const availPt = first ? (pageH - headerH - marginBottom) : (pageH - topMargin - marginBottom);
+    const sliceHpx = Math.max(1, Math.min(canvas.height - renderedPx, Math.floor(availPt/scale)));
+    const sliceCanvas = document.createElement('canvas');
+    sliceCanvas.width = canvas.width; sliceCanvas.height = sliceHpx;
+    sliceCanvas.getContext('2d').drawImage(canvas, 0, renderedPx, canvas.width, sliceHpx, 0, 0, canvas.width, sliceHpx);
+    const sliceData = sliceCanvas.toDataURL('image/png');
+    const y0 = first ? headerH : topMargin;
+    doc.addImage(sliceData, 'PNG', marginX, y0, usableW, sliceHpx*scale);
+    renderedPx += sliceHpx;
+    first = false;
+    if(renderedPx < canvas.height) doc.addPage();
+  }
+  return doc.output('blob');
+}
+
+function buildPrintableHTML(title, subtitle, tableOuterHTML){
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escAttr(title)}</title>
+  <style>
+    body{ font-family:-apple-system,'IBM Plex Sans',Arial,sans-serif; margin:24px; color:#111; background:#fff; }
+    h1{ font-family:'Barlow Condensed',Arial,sans-serif; text-transform:uppercase; letter-spacing:.02em; font-size:22px; margin:0 0 2px; }
+    .sub{ font-size:12px; color:#555; margin:0 0 16px; }
+    table{ border-collapse:collapse; width:100%; }
+    th,td{ padding:5px 8px; border-bottom:1px solid #ccc; text-align:right; font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    th{ text-align:right; text-transform:uppercase; font-size:9.5px; letter-spacing:.03em; color:#555; border-bottom:2px solid #333; }
+    th:first-child, td:first-child{ text-align:left; font-weight:600; }
+    tr:nth-child(even) td{ background:#fafafa; }
+    .print-note{ font-size:11px; color:#888; margin-top:14px; }
+    @media print{ .print-note{ display:none; } @page{ size: landscape; margin: 10mm; } }
+  </style></head>
+  <body>
+    <h1>${escAttr(title)}</h1>
+    <div class="sub">${escAttr(subtitle)}</div>
+    ${tableOuterHTML}
+    <div class="print-note">This file opened its print dialog automatically — choose "Save as PDF" as the destination. If the dialog didn't appear, press Ctrl/Cmd+P.</div>
+    <script>window.addEventListener('load', function(){ setTimeout(function(){ try{ window.print(); }catch(e){} }, 250); });<\/script>
+  </body></html>`;
+}
+
+async function buildPdfBlob(title, subtitle, table){
+  const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+  if(!jsPDFCtor) return null;
+  const {head, body} = tableToAoA(table);
+  const doc = new jsPDFCtor({orientation:'landscape', unit:'pt', format:'letter'});
+  doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(title, 24, 26);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90); doc.text(subtitle, 24, 40);
+  if(typeof doc.autoTable !== 'function') return null;
+  doc.autoTable({
+    head:[head], body, startY:52, styles:{fontSize:7, cellPadding:3, halign:'right'},
+    headStyles:{fillColor:[30,30,30], textColor:255, halign:'right'},
+    columnStyles:{0:{halign:'left', fontStyle:'bold'}},
+    margin:{left:20,right:20},
+  });
+  return doc.output('blob');
+}
+
+async function printLineups(tableId, title, subtitle){
+  const table = document.getElementById(tableId);
+  if(!table){ return; }
+  const baseName = title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+
+  // 1) Screenshot-based PDF (html2canvas + jsPDF) — pixel-perfect, handles emoji/symbols correctly.
+  try{
+    const pdfBlob = await buildPdfBlobFromScreenshot(title, subtitle, table);
+    if(pdfBlob && downloadsCap){
+      try{
+        await downloadsCap.save({ filename: baseName + '.pdf', data: pdfBlob });
+        return;
+      }catch(e){
+        if(e && e.code === 'declined') return;
+        // fall through
+      }
+    }
+  }catch(e){ /* html2canvas unavailable or failed — fall through */ }
+
+  // 2) Text-table PDF via jsPDF+autoTable (no emoji/symbol coverage, but works without html2canvas).
+  try{
+    const pdfBlob = await buildPdfBlob(title, subtitle, table);
+    if(pdfBlob && downloadsCap){
+      try{
+        await downloadsCap.save({ filename: baseName + '.pdf', data: pdfBlob });
+        return;
+      }catch(e){
+        if(e && e.code === 'declined') return;
+        // fall through to HTML export below
+      }
+    }
+  }catch(e){ /* jsPDF unavailable or failed — fall through */ }
+
+  // 3) Self-contained HTML that auto-opens the browser's print dialog.
+  const html = buildPrintableHTML(title, subtitle, table.outerHTML);
+  if(downloadsCap){
+    try{
+      await downloadsCap.save({ filename: baseName + '.html', data: html });
+      return;
+    }catch(e){
+      if(e && e.code === 'declined') return;
+    }
+  }
+  try{
+    const blob = new Blob([html], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank');
+    if(win) return;
+  }catch(e){}
+  try{ window.print(); }catch(e){}
+}
+
+function escAttr(s){
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function lineupsToolbar(stateKey, tableId, title, subtitle){
+  const val = state[stateKey];
+  const presets = [0, 2, 5, 10, 15];
+  return `<div class="lineup-toolbar no-print" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">Min minutes
+      <input type="number" min="0" step="0.5" value="${val}" data-minfilter="${stateKey}"
+        style="width:64px;padding:4px 7px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12.5px;">
+    </label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      ${presets.map(v=>`<button type="button" data-minpreset="${stateKey}" data-val="${v}"
+        style="font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;
+        background:${val===v?'var(--a)':'var(--surface-2)'};color:${val===v?'#221503':'var(--ink)'};">${v===0?'All':v+'m+'}</button>`).join('')}
+    </div>
+    <button type="button" data-print-table="${tableId}" data-print-title="${escAttr(title)}" data-print-sub="${escAttr(subtitle)}"
+      style="margin-left:auto;font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font-weight:600;">
+      🖨 Print / Save as PDF</button>
+  </div>`;
+}
+function wireLineupsToolbar(container, stateKey){
+  const inp = container.querySelector(`input[data-minfilter="${stateKey}"]`);
+  if(inp) inp.onchange = ()=>{ const v = Math.max(0, parseFloat(inp.value)||0); state[stateKey] = v; render(); };
+  container.querySelectorAll(`button[data-minpreset="${stateKey}"]`).forEach(b=>{
+    b.onclick = ()=>{ state[stateKey] = +b.dataset.val; render(); };
+  });
+  container.querySelectorAll('button[data-print-table]').forEach(b=>{
+    b.onclick = ()=>{ printLineups(b.dataset.printTable, b.dataset.printTitle, b.dataset.printSub); };
+  });
+}
+
+function teamToggleHTML(activeTno, aTno, groupAttr, g){
+  const bTno = otherTno(aTno);
+  return `<div class="teamtoggle" data-group="${groupAttr}">
+    <button class="${activeTno===aTno?'active a':''}" data-tno="${aTno}">${g.teams[aTno].code}</button>
+    <button class="${activeTno===bTno?'active b':''}" data-tno="${bTno}">${g.teams[bTno].code}</button>
+  </div>`;
+}
+function wireToggle(container, groupAttr, stateKey){
+  const el = container.querySelector(`[data-group="${groupAttr}"]`);
+  if(!el) return;
+  [...el.querySelectorAll('button')].forEach(b=>{ b.onclick = ()=>{ state[stateKey]=b.dataset.tno; render(); }; });
+}
+
+function ffRow(label, val, max, cls){
+  if(val===null||val===undefined||isNaN(val)) return '';
+  const pct = Math.max(0,Math.min(100, (val/max)*100));
+  return `<div class="ffrow"><div class="lbl">${label}</div><div class="ffbar"><span class="${cls}" style="width:${pct}%"></span></div><div class="ffval">${val.toFixed(1)}</div></div>`;
+}
+function fourFactorsBlock(a,b,alab,blab){
+  const items = [
+    {l:'eFG%', av:a.efg_pct, bv:b.efg_pct, max:70},
+    {l:'TOV%', av:a.tov_pct, bv:b.tov_pct, max:30},
+    {l:'ORB%', av: a.oreb!==undefined ? (100*a.oreb/(a.oreb+(b.dreb||1))) : null, bv: b.oreb!==undefined ? (100*b.oreb/(b.oreb+(a.dreb||1))): null, max:60},
+    {l:'FT Rate', av:a.ft_rate, bv:b.ft_rate, max:60},
+  ];
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div><div class="eyebrow" style="margin-bottom:8px;color:var(--a)">${alab}</div>${items.map(it=>ffRow(it.l,it.av,it.max,'a')).join('')}</div>
+    <div><div class="eyebrow" style="margin-bottom:8px;color:var(--b)">${blab}</div>${items.map(it=>ffRow(it.l,it.bv,it.max,'b')).join('')}</div>
+  </div>`;
+}
+
+/* ---------- lineup strength tags (paint / boards / 3PT) + shared column spec ----------
+   Ranks the lineups actually being shown (already minutes-filtered) against each other
+   on three pace-independent per-40 rates, and badges the top quartile in each. */
+function tagLineupStrengths(list){
+  if(!list.length) return list;
+  list.forEach(l=>{
+    const min = l.min||0;
+    l.paint_p40 = min>0 ? +(l.paint/min*40).toFixed(1) : 0;
+    l.opp_paint_p40 = min>0 ? +(l.opp_paint/min*40).toFixed(1) : 0;
+    l.fastbreak_p40 = min>0 ? +(l.fastbreak/min*40).toFixed(1) : 0;
+    l.secondchance_p40 = min>0 ? +(l.secondchance/min*40).toFixed(1) : 0;
+    l.reb_p40 = min>0 ? +(l.reb/min*40).toFixed(1) : 0;
+    l.p3m_p40 = min>0 ? +(l['3pm']/min*40).toFixed(1) : 0;
+    l.p3a_rate = l.fga>0 ? +(l['3pa']/l.fga*100).toFixed(1) : 0;
+    l.p3_pct = l['3pa']>0 ? +(l['3pm']/l['3pa']*100).toFixed(1) : 0;
+    l.ast_p40 = min>0 ? +(l.ast/min*40).toFixed(1) : 0;
+    l.tov_p40 = min>0 ? +(l.tov/min*40).toFixed(1) : 0;
+    l.stl_p40 = min>0 ? +(l.stl/min*40).toFixed(1) : 0;
+    l.ast_tov = l.tov>0 ? +(l.ast/l.tov).toFixed(2) : (l.ast>0 ? 99 : 0);
+    l.ast_pct_fgm = l.fgm>0 ? +(l.ast/l.fgm*100).toFixed(1) : 0; // share of this lineup's makes that were assisted
+    // possessions (fall back to recomputing from raw sums if not already carried on the row)
+    const possFor = l.poss_for!==undefined ? l.poss_for : (l.fga - l.oreb + l.tov + 0.44*l.fta);
+    const possAgainst = l.poss_against!==undefined ? l.poss_against : (l.opp_fga - (l.opp_oreb||0) + l.opp_tov + 0.44*(l.opp_fta||0));
+    const oppReb = l.opp_reb!==undefined ? l.opp_reb : (l.opp_oreb||0)+(l.opp_dreb||0);
+    l.orb_pct = (l.oreb+(l.opp_dreb||0))>0 ? +(100*l.oreb/(l.oreb+(l.opp_dreb||0))).toFixed(1) : 0;
+    l.drb_pct = (l.dreb+(l.opp_oreb||0))>0 ? +(100*l.dreb/(l.dreb+(l.opp_oreb||0))).toFixed(1) : 0;
+    l.treb_pct = (l.reb+oppReb)>0 ? +(100*l.reb/(l.reb+oppReb)).toFixed(1) : 0;
+    l.tov_pct = possFor>0 ? +(100*l.tov/possFor).toFixed(1) : 0;
+    l.opp_tov_pct = possAgainst>0 ? +(100*l.opp_tov/possAgainst).toFixed(1) : 0;
+    l.ft_rate = l.fga>0 ? +(100*l.fta/l.fga).toFixed(1) : 0;
+    l.opp_ft_rate = l.opp_fga>0 ? +(100*(l.opp_fta||0)/l.opp_fga).toFixed(1) : 0;
+    l.ts_pct = (l.fga+0.44*l.fta)>0 ? +(100*l.pf/(2*(l.fga+0.44*l.fta))).toFixed(1) : 0;
+    l.opp_ts_pct = (l.opp_fga+0.44*(l.opp_fta||0))>0 ? +(100*l.pa/(2*(l.opp_fga+0.44*(l.opp_fta||0)))).toFixed(1) : 0;
+    l.opp_p3a_rate = l.opp_fga>0 ? +((l.opp_3pa||0)/l.opp_fga*100).toFixed(1) : 0;
+  });
+  function topQuartileSet(key, minVal){
+    const sorted = [...list].filter(l=>l[key]>=(minVal==null?-Infinity:minVal)).sort((a,b)=>b[key]-a[key]);
+    const n = Math.max(1, Math.ceil(sorted.length*0.25));
+    return new Set(sorted.slice(0,n).map(l=>l.players_s));
+  }
+  function bottomQuartileSet(key, maxVal){
+    const sorted = [...list].filter(l=>l[key]<=(maxVal==null?Infinity:maxVal)).sort((a,b)=>a[key]-b[key]);
+    const n = Math.max(1, Math.ceil(sorted.length*0.25));
+    return new Set(sorted.slice(0,n).map(l=>l.players_s));
+  }
+  const enoughSample = list.length >= 3;
+  // strengths (green)
+  const paintTop = enoughSample ? topQuartileSet('paint_p40', 4) : new Set();
+  const rebTop = enoughSample ? topQuartileSet('reb_p40', 4) : new Set();
+  const p3Top = enoughSample ? topQuartileSet('p3m_p40', 1) : new Set();
+  // weaknesses (red) — bottom-quartile shooting, and top-quartile turnovers / points allowed in the paint
+  const efgBottom = enoughSample ? bottomQuartileSet('efg_pct') : new Set();
+  const tovTop = enoughSample ? topQuartileSet('tov_p40', 2) : new Set();
+  const oppPaintTop = enoughSample ? topQuartileSet('opp_paint_p40', 4) : new Set();
+  const rebBottom = enoughSample ? bottomQuartileSet('reb_p40') : new Set();
+  list.forEach(l=>{
+    const badges = [];
+    if(paintTop.has(l.players_s)) badges.push(`<span class="tagbadge tag-paint" title="Top-quartile paint scoring rate for this group (${l.paint_p40}/40)">🧱 Paint</span>`);
+    if(rebTop.has(l.players_s)) badges.push(`<span class="tagbadge tag-reb" title="Top-quartile rebounding rate for this group (${l.reb_p40}/40)">🏀 Boards</span>`);
+    if(p3Top.has(l.players_s)) badges.push(`<span class="tagbadge tag-3pt" title="Top-quartile 3PT volume for this group (${l.p3m_p40}/40 at ${l.p3_pct}%)">🎯 3PT</span>`);
+    if(efgBottom.has(l.players_s)) badges.push(`<span class="tagbadge tag-weak" title="Bottom-quartile shooting efficiency for this group (${l.efg_pct}% eFG)">❄️ Shooting</span>`);
+    if(tovTop.has(l.players_s)) badges.push(`<span class="tagbadge tag-weak" title="Top-quartile turnover rate for this group (${l.tov_p40}/40)">⚠️ Turnovers</span>`);
+    if(oppPaintTop.has(l.players_s)) badges.push(`<span class="tagbadge tag-weak" title="Top-quartile paint points allowed for this group (${l.opp_paint_p40}/40)">🚨 Paint D</span>`);
+    if(rebBottom.has(l.players_s)) badges.push(`<span class="tagbadge tag-weak" title="Bottom-quartile rebounding rate for this group (${l.reb_p40}/40)">📉 Boards</span>`);
+    l.tags__disp = badges.length ? badges.join(' ') : '<span style="color:var(--muted);">—</span>';
+  });
+  return list;
+}
+
+/* Lineup tables were one 33-column wall — split into four focused, switchable views
+   (Offense / Defense / Playmaking / Advanced), mirroring how NBA.com / Cleaning the Glass
+   organize lineup data: an offensive side, a defensive (opponent-facing) side, ball-handling,
+   and a compact overall efficiency summary. Raw plus/minus (NET) is kept on every tab
+   alongside the per-100-possession ratings. */
+const LINEUP_TABS_SUB = [
+  {id:'offense', label:'Offense'}, {id:'defense', label:'Defense'},
+  {id:'playmaking', label:'Playmaking'}, {id:'advanced', label:'Advanced'},
+];
+function lineupOffenseCols(){
+  return [['players_s','Lineup'],['tags','Strengths'],['min','MIN'],['net','+/-'],['ortg','ORtg'],
+    ['efg_pct','eFG%'],['ts_pct','TS%'],['p3a_rate','3PA RATE'],['ft_rate','FT RATE'],['orb_pct','ORB%'],['tov_pct','TOV%'],
+    ['fgm','FGM'],['fga','FGA'],['3pm','3PM'],['3pa','3PA'],['ftm','FTM'],['fta','FTA'],
+    ['paint','PTS PAINT'],['fastbreak','PTS FB'],['secondchance','PTS 2CH']];
+}
+function lineupDefenseCols(){
+  return [['players_s','Lineup'],['tags','Strengths'],['min','MIN'],['net','+/-'],['drtg','DRtg'],
+    ['opp_efg_pct','OPP eFG%'],['opp_ts_pct','OPP TS%'],['opp_p3a_rate','OPP 3PA RATE'],['opp_ft_rate','OPP FT RATE'],
+    ['drb_pct','DRB%'],['opp_tov_pct','OPP TOV%'],
+    ['opp_fgm','OPP FGM'],['opp_fga','OPP FGA'],['opp_3pm','OPP 3PM'],['opp_3pa','OPP 3PA'],['opp_ftm','OPP FTM'],['opp_fta','OPP FTA'],
+    ['opp_paint','OPP PAINT'],['opp_fastbreak','OPP FB'],['opp_secondchance','OPP 2CH'],
+    ['stl','STL'],['blk','BLK'],['pfouls','PF']];
+}
+function lineupPlaymakingCols(){
+  return [['players_s','Lineup'],['tags','Strengths'],['min','MIN'],['net','+/-'],['ast','AST'],['ast_p40','AST/40'],
+    ['tov','TOV'],['tov_p40','TOV/40'],['ast_tov','AST/TOV'],['ast_pct_fgm','% MAKES ASSISTED'],
+    ['stl','STL'],['stl_p40','STL/40'],['blk','BLK']];
+}
+function lineupAdvancedCols(){
+  return [['players_s','Lineup'],['tags','Strengths'],['min','MIN'],['net','+/-'],['net_per40','NET/40'],
+    ['ortg','ORtg'],['drtg','DRtg'],['netrtg','NetRtg'],
+    ['efg_pct','eFG%'],['opp_efg_pct','OPP eFG%'],['ts_pct','TS%'],
+    ['orb_pct','ORB%'],['drb_pct','DRB%'],['treb_pct','REB%'],
+    ['tov_pct','TOV%'],['opp_tov_pct','OPP TOV%'],['ast_pct_fgm','% MAKES ASSISTED'],['ast_tov','AST/TOV']];
+}
+function lineupColsFor(tab){
+  if(tab==='defense') return lineupDefenseCols();
+  if(tab==='playmaking') return lineupPlaymakingCols();
+  if(tab==='advanced') return lineupAdvancedCols();
+  return lineupOffenseCols();
+}
+function lineupSubTabHTML(active, groupAttr){
+  return `<div class="teamtoggle" data-group="${groupAttr}">
+    ${LINEUP_TABS_SUB.map(t=>`<button class="${active===t.id?'active a':''}" data-tno="${t.id}">${t.label}</button>`).join('')}
+  </div>`;
+}
+
+/* ---------- generic sortable table ---------- */
+const sortState = {};
+function sortableTable(id, cols, rows, defaultKey, defaultDir, freeze2){
+  if(!sortState[id]) sortState[id] = {col:defaultKey, dir:defaultDir||-1};
+  const ss = sortState[id];
+  /* Many numeric fields (PPG, RPG, FG%, TS%, ...) are stored as toFixed() strings
+     so they can be dropped straight into "X-Y" combo cells elsewhere. Detect those
+     and sort them numerically instead of lexicographically ("8.00" > "30.00" as text). */
+  const sortVal = (v) => {
+    if(v===undefined || v===null) return null;
+    if(typeof v==='number') return v;
+    if(typeof v==='string'){
+      const t = v.trim();
+      if(t==='∞') return Infinity;
+      if(t==='-∞') return -Infinity;
+      if(t!=='' && /^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+    }
+    return v;
+  };
+  const sorted = [...rows].sort((r1,r2)=>{
+    let av=sortVal(r1[ss.col]), bv=sortVal(r2[ss.col]);
+    const numeric = (typeof av==='number' || av===null) && (typeof bv==='number' || bv===null);
+    if(numeric){
+      if(av===null) av = -Infinity;
+      if(bv===null) bv = -Infinity;
+      return ss.dir*(av-bv);
+    }
+    if(av===null) av = '';
+    if(bv===null) bv = '';
+    return ss.dir*String(av).localeCompare(String(bv));
+  });
+  function colClass(k){
+    if(k==='team') return 'teamcell';
+    if(k==='shirt') return 'shirtcell';
+    if(k==='pos') return 'poscell';
+    if(k==='name' || k==='full_name') return 'namecell';
+    return '';
+  }
+  const wide2 = !!(freeze2 && cols[1] && (cols[1][0]==='players_s' || cols[1][0]==='full_name'));
+  const thead = cols.map(([k,l])=>`<th data-col="${k}" class="${colClass(k)} ${ss.col===k?(ss.dir===1?'sort-asc':'sort-desc'):''}">${l}</th>`).join('');
+  const body = sorted.map(r=>`<tr class="${r._bench?'bench':''}">${cols.map(([k])=>{
+    const disp = r[k+'__disp'];
+    const v = disp!==undefined ? disp : (r[k]!==undefined&&r[k]!==null?r[k]:'—');
+    const title = ((k==='players_s' || k==='full_name') && r[k]!==undefined) ? ` title="${escAttr(r[k])}"` : '';
+    return `<td class="${colClass(k)}"${title}>${v}</td>`;
+  }).join('')}</tr>`).join('');
+  setTimeout(()=>{
+    const table = document.getElementById(id);
+    if(!table) return;
+    table.querySelectorAll('thead th').forEach(th=>{
+      th.onclick = ()=>{
+        const col = th.dataset.col;
+        if(ss.col===col) ss.dir *= -1; else { ss.col = col; ss.dir = -1; }
+        render();
+      };
+    });
+  },0);
+  return `<div class="tblwrap${freeze2?' freeze2':''}${wide2?' wide2':''}"><table class="stat" id="${id}"><thead><tr>${thead}</tr></thead><tbody>${body}</tbody></table></div>
+  <div class="pos-hint">Click any column header to sort ascending / descending.</div>`;
+}
+
+/* ---------- GAME SCOPE views ---------- */
+function renderOverview(g, aTno){
+  const bTno = otherTno(aTno);
+  const a = g.teams[aTno], b = g.teams[bTno];
+  const win = a.score > b.score;
+  const ff = {a: a.four_factors, b: b.four_factors};
+  const periods=[1,2,3,4];
+  return `
+  <div class="hero">
+    <div class="side a"><div class="tname">${a.code}</div><div class="score num">${a.score}</div></div>
+    <div class="mid"><div class="vs">Final</div><div class="meta">${g.date}</div><div class="result ${win?'win':'loss'}">${win?'Win':'Loss'}</div></div>
+    <div class="side b"><div class="tname">${b.code}</div><div class="score num">${b.score}</div></div>
+  </div>
+  <div class="periodrow"><table>
+    <thead><tr><th class="teamlabel"></th>${periods.map(p=>`<th>Q${p}</th>`).join('')}<th>F</th></tr></thead>
+    <tbody>
+      <tr><td class="teamlabel">${a.code}</td>${periods.map(p=>`<td class="num">${a.period_scores[p]}</td>`).join('')}<td class="num"><b>${a.score}</b></td></tr>
+      <tr><td class="teamlabel">${b.code}</td>${periods.map(p=>`<td class="num">${b.period_scores[p]}</td>`).join('')}<td class="num"><b>${b.score}</b></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tilerow">
+    <div class="tile"><div class="eyebrow">Pace (poss)</div><div class="v num">${g.pace}</div></div>
+    <div class="tile"><div class="eyebrow">${a.code} ORtg</div><div class="v num">${ff.a.ortg}</div></div>
+    <div class="tile"><div class="eyebrow">${a.code} DRtg</div><div class="v num">${ff.a.drtg}</div></div>
+    <div class="tile"><div class="eyebrow">Net Rating</div><div class="v num" style="color:${(ff.a.ortg-ff.a.drtg)>=0?'var(--good)':'var(--bad)'}">${sign(ff.a.ortg-ff.a.drtg)}</div></div>
+    <div class="tile"><div class="eyebrow">Bench Pts</div><div class="v num">${a.totals.bench_pts} <small>vs ${b.totals.bench_pts}</small></div></div>
+    <div class="tile"><div class="eyebrow">Pts in Paint</div><div class="v num">${a.totals.paint} <small>vs ${b.totals.paint}</small></div></div>
+    <div class="tile"><div class="eyebrow">Fastbreak Pts</div><div class="v num">${a.totals.fastbreak} <small>vs ${b.totals.fastbreak}</small></div></div>
+    <div class="tile"><div class="eyebrow">2nd Chance Pts</div><div class="v num">${a.totals.secondchance} <small>vs ${b.totals.secondchance}</small></div></div>
+    <div class="tile"><div class="eyebrow">Biggest Lead Allowed</div><div class="v num">${b.totals.biggest_lead}</div></div>
+    <div class="tile"><div class="eyebrow">Lead Changes</div><div class="v num">${a.totals.lead_changes}</div></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>Four Factors — Full Game</h2>
+    <div class="desc">eFG%, TOV%, ORB%, and FT Rate — the four statistical pillars that best explain winning margin.</div>
+    ${fourFactorsBlock(ff.a, ff.b, a.code, b.code)}
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>${a.code} — Offense vs Defense</h2>
+    <div class="desc">Offense = ${a.code}'s own four factors. Defense = what ${a.code} allowed — i.e. ${b.code}'s four factors in this same game, from ${a.code}'s side of the ball.</div>
+    ${fourFactorsBlock(ff.a, ff.b, `${a.code} Offense`, `${a.code} Defense (allowed)`)}
+  </div>`;
+}
+
+function renderBox(g, aTno){
+  const active = state.boxTeam || aTno;
+  const t = g.teams[active];
+  const cols = [['full_name','Player'],['shirt','#'],['pos','Pos'],['min','MIN'],['pts','PTS'],['fgm_fga','FG'],['p3m_p3a','3P'],['ftm_fta','FT'],
+    ['oreb','OR'],['dreb','DR'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['tov','TOV'],['pf','PF'],['pm','+/-']];
+  const rows = t.players.map(p=>({...p, fgm_fga:`${p.fgm}-${p.fga}`, p3m_p3a:`${p.p3m}-${p.p3a}`, ftm_fta:`${p.ftm}-${p.fta}`, _bench:!p.starter}));
+  return `<div class="card"><h2>Box Score</h2><div class="desc">Traditional per-player stats, full game. Sort any column, ascending or descending.</div>
+    ${teamToggleHTML(active, aTno, 'box', g)}
+    ${sortableTable('boxtable', cols, rows, 'pts', -1)}</div>`;
+}
+
+function renderAdvanced(g, aTno){
+  const active = state.advTeam || aTno;
+  const t = g.teams[active];
+  const cols = [['full_name','Player'],['shirt','#'],['pos','Pos'],['min','MIN'],['ts','TS%'],['efg','eFG%'],['usg','USG%'],['ast_pct','AST%'],
+    ['oreb_pct','ORB%'],['dreb_pct','DRB%'],['treb_pct','TRB%'],['stl_pct','STL%'],['blk_pct','BLK%'],['tov_pct','TOV%'],
+    ['gmsc','GmSc'],['pie','PIE'],['pm','+/-']];
+  const rows = t.players.map(p=>({...p, ts:p.adv.ts_pct, efg:p.adv.efg_pct, usg:p.adv.usg_pct, ast_pct:p.adv.ast_pct,
+    oreb_pct:p.adv.oreb_pct, dreb_pct:p.adv.dreb_pct, treb_pct:p.adv.treb_pct, stl_pct:p.adv.stl_pct, blk_pct:p.adv.blk_pct,
+    tov_pct:p.adv.tov_pct, gmsc:p.adv.game_score, pie:p.adv.pie, _bench:!p.starter}));
+  return `<div class="card"><h2>Advanced Stats</h2>
+    <div class="desc">TS% true shooting, eFG% effective FG, USG% usage, AST/ORB/DRB/TRB/STL/BLK/TOV as % of team opportunities on court, Game Score, PIE (share of game production). Box-score estimates, not tracking data.</div>
+    ${teamToggleHTML(active, aTno, 'adv', g)}
+    ${sortableTable('advtable', cols, rows, 'pie', -1)}</div>`;
+}
+
+function renderQuarters(g, aTno){
+  const bTno = otherTno(aTno);
+  let cards='';
+  for(let p=1;p<=4;p++){
+    const q=g.quarters[p], a=q.teams[aTno], b=q.teams[bTno];
+    cards += `<div class="qcard"><div class="qh"><div class="qn">Q${p}</div><div class="qscore num">${q.period_scores[aTno]} – ${q.period_scores[bTno]}</div></div>
+      ${ffRow('eFG% '+g.teams[aTno].code, a.efg_pct, 80, 'a')}
+      ${ffRow('eFG% '+g.teams[bTno].code, b.efg_pct, 80, 'b')}
+      ${ffRow('TOV% '+g.teams[aTno].code, a.tov_pct, 40, 'a')}
+      ${ffRow('TOV% '+g.teams[bTno].code, b.tov_pct, 40, 'b')}
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:6px;">
+        <span>ORtg ${g.teams[aTno].code} <b class="num" style="color:var(--ink)">${a.ortg}</b></span>
+        <span>ORtg ${g.teams[bTno].code} <b class="num" style="color:var(--ink)">${b.ortg}</b></span>
+      </div></div>`;
+  }
+  const active = state.boxTeam || aTno;
+  const t = g.teams[active];
+  let rowsHtml='';
+  for(const p of t.players){
+    let cells='';
+    for(let q=1;q<=4;q++){
+      const qs=(g.quarter_player[q] && g.quarter_player[q][active] && g.quarter_player[q][active][p.name])||{};
+      cells += `<td>${qs.pts||0}</td>`;
+    }
+    rowsHtml += `<tr><td>${p.full_name||p.name}</td>${cells}<td><b>${p.pts}</b></td></tr>`;
+  }
+  return `<div class="card"><h2>Quarter-by-Quarter</h2><div class="desc">Score, eFG%, TOV%, and offensive rating by period.</div><div class="qgrid">${cards}</div></div>
+  <div class="card"><h2>Player Scoring by Quarter</h2><div class="desc">Points scored per period. ${teamToggleHTML(active, aTno, 'box2', g)}</div>
+    <div class="tblwrap"><table class="stat"><thead><tr><th>Player</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+  </div>`;
+}
+
+const LINEUP_SUB_DESC = {
+  offense: 'Offensive rating, shooting efficiency (eFG%/TS%), shot profile (3PA/FT rate), offensive rebounding, ball security, and where the points came from — paint, fastbreak, second-chance.',
+  defense: 'The same picture from the other end: opponent shooting and shot profile allowed, defensive rebounding, opponent turnovers forced, and where opponents scored against this unit.',
+  playmaking: 'Ball movement and ball security for each unit: assists, turnovers, the AST/TOV ratio, what share of the lineup\'s makes were assisted, and deflection-adjacent activity (steals, blocks).',
+  advanced: 'A compact overall summary: net rating (per-100 and raw +/-), both ends\' efficiency, rebounding and turnover percentages side by side.',
+};
+function renderLineups(g, aTno){
+  const active = state.lineupTeam || aTno;
+  const minFilter = state.lineupMinFilter||0;
+  const sub = state.lineupSubTab || 'offense';
+  const list = tagLineupStrengths((g.lineups[active]||[]).filter(l=>l.min>=minFilter).map(l=>({...l, players_s: l.players.join(' · '), _bench:false})));
+  const cols = lineupColsFor(sub);
+  const teamName = g.teams[active].name;
+  return `<div class="card"><h2>Lineups (5-man units)</h2>
+    <div class="desc">Every five-man combination that shared the floor. ${LINEUP_SUB_DESC[sub]} Green badges flag top-quartile paint scoring, rebounding, and 3PT volume; red badges flag bottom-quartile shooting/rebounding or top-quartile turnovers and paint points allowed (rates per 40, needs 3+ qualifying lineups). Filter by minimum minutes played, sort any column, or export a PDF to share with other coaches.</div>
+    ${teamToggleHTML(active, aTno, 'lineups', g)}
+    ${lineupSubTabHTML(sub, 'lineupsub')}
+    ${lineupsToolbar('lineupMinFilter', 'lineuptable', `${teamName} — Lineups (${LINEUP_TABS_SUB.find(t=>t.id===sub).label})`, `${g.date} vs ${g.teams[otherTno(active)].name} · min ${minFilter}m`)}
+    ${list.length ? sortableTable('lineuptable', cols, list, 'min', -1) : '<div class="desc">No lineups meet this minutes filter.</div>'}</div>`;
+}
+
+function renderOnOff(g, aTno){
+  const active = state.onoffTeam || aTno;
+  const data = g.onoff[active] || {};
+  const nameMap = {};
+  (g.teams[active].players||[]).forEach(p=>{ nameMap[p.name] = p.full_name || p.name; });
+  const maxAbs = Math.max(1, ...Object.values(data).map(v=>Math.abs(v.on_net_per40)));
+  const entries = Object.entries(data).sort((a,b)=>b[1].on_net_per40-a[1].on_net_per40);
+  const rows = entries.map(([name,v])=>{
+    const pct = Math.min(100, Math.abs(v.on_net_per40)/maxAbs*45);
+    const cls = v.on_net_per40>=0?'pos':'neg';
+    return `<div class="oobar-row"><div>${nameMap[name]||name}</div>
+      <div class="oobar"><div class="mid"></div><div class="bar ${cls}" style="width:${pct}%"></div></div>
+      <div class="num" style="text-align:right;color:${v.on_net_per40>=0?'var(--good)':'var(--bad)'}">${sign(v.on_net_per40)}</div>
+      <div class="mn">${v.on_min}m</div></div>`;
+  }).join('');
+  return `<div class="card"><h2>On-Court Net Rating (per 40)</h2>
+    <div class="desc">Team point differential per 40 minutes while each player is on the floor, from the reconstructed substitution log.</div>
+    ${teamToggleHTML(active, aTno, 'onoff', g)}${rows}</div>`;
+}
+
+function renderFlow(g, aTno){
+  const bTno = otherTno(aTno);
+  const timeline = g.margin_timeline || [];
+  const w=900,h=200,pad=24, n=timeline.length;
+  const maxAbs = Math.max(10, ...timeline.map(v=>Math.abs(aTno==='1'?v:-v)));
+  const pts = timeline.map((v,i)=>{
+    const vv = aTno==='1'? v : -v;
+    const x = pad + (i/(n-1))*(w-2*pad);
+    const y = h/2 - (vv/maxAbs)*(h/2-16);
+    return [x,y];
+  });
+  const path = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath = path + ` L${pts[pts.length-1][0].toFixed(1)},${h/2} L${pts[0][0].toFixed(1)},${h/2} Z`;
+  const qlines = [1,2,3].map(q=>{ const x=pad+(q/4)*(w-2*pad); return `<line x1="${x}" y1="8" x2="${x}" y2="${h-8}" stroke="var(--line)" stroke-dasharray="3,3"/>`; }).join('');
+  const aCode=g.teams[aTno].code, bCode=g.teams[bTno].code;
+  let logHtml='';
+  for(let q=1;q<=4;q++){
+    const plays=(g.scoring_log[q]||[]);
+    const items = plays.map(pl=>{
+      const isA = pl.tno===aTno;
+      const team = g.teams[pl.tno].code;
+      return `<div class="playline ${isA?'a-p':'b-p'}"><div class="clock">${pl.gt}</div>
+        <div>${team} — ${pl.player} ${pl.type==='freethrow'?'FT':(pl.pts+'pt '+(pl.sub||''))}</div>
+        <div class="score">${pl.s1}-${pl.s2}</div></div>`;
+    }).join('');
+    logHtml += `<details class="qlog" ${q===4?'open':''}><summary>Q${q} scoring plays (${plays.length})</summary>${items}</details>`;
+  }
+  return `<div class="card"><h2>Game Flow</h2><div class="desc">Score margin across the game (positive = ${aCode} leading). Dashed lines mark quarter breaks.</div>
+    <svg class="flowchart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <line x1="${pad}" y1="${h/2}" x2="${w-pad}" y2="${h/2}" stroke="var(--muted)" stroke-width="1"/>
+      ${qlines}<path d="${areaPath}" fill="var(--a)" opacity="0.12"/><path d="${path}" fill="none" stroke="var(--a)" stroke-width="2"/>
+    </svg>
+    <div class="flow-legend"><span><span class="dot" style="background:var(--a)"></span>${aCode} leads above the line</span>
+      <span>Biggest lead: ${g.teams[bTno].totals.biggest_lead} pts (${bCode}) · ${g.teams[aTno].totals.biggest_lead} pts (${aCode})</span>
+      <span>Lead changes: ${g.teams[aTno].totals.lead_changes} · Ties: ${g.teams[aTno].totals.times_tied}</span></div>
+  </div>
+  <div class="card"><h2>Scoring Play Log</h2><div class="desc">Every made shot and free throw, by quarter, with the running score.</div>${logHtml}</div>`;
+}
+
+function recoBlock(rec){
+  if(!rec) return '<div class="desc">No recommendations recorded for this game yet.</div>';
+  const sec = (title, arr) => arr && arr.length ? `<div class="rec-block"><h3>${title}</h3><ul>${arr.map(x=>`<li>${x}</li>`).join('')}</ul></div>` : '';
+  return `${rec.headline?`<div class="rec-headline">${rec.headline}</div>`:''}
+    ${sec('Offense', rec.offense)}${sec('Defense', rec.defense)}${sec('Rotation & Lineups', rec.rotation)}
+    ${sec('Keys for Next Game', rec.keys_next_game)}`;
+}
+function renderReco(g, aTno){
+  return `<div class="card"><h2>Recommendations</h2><div class="desc">Data-driven takeaways from this game, for practice planning and the next matchup.</div>
+    ${recoBlock(g.recommendations && g.recommendations[aTno])}</div>`;
+}
+
+/* ---------- SEASON SCOPE views ---------- */
+function seasonGames(){ return TEAM_MAP.get(state.team); }
+
+function seasonTotalsRaw(){
+  const entries = seasonGames();
+  const sum = {pts:0,fgm:0,fga:0,p3m:0,p3a:0,ftm:0,fta:0,oreb:0,dreb:0,reb:0,ast:0,stl:0,blk:0,tov:0,pf:0,bench_pts:0,paint:0,fastbreak:0,secondchance:0};
+  const oppSum = {fga:0,fgm:0,p3m:0,oreb:0,dreb:0,fta:0,tov:0,pts:0};
+  let wins=0, losses=0;
+  entries.forEach(e=>{
+    const g=GAMES[e.gi], t=g.teams[e.tno], o=g.teams[otherTno(e.tno)];
+    Object.keys(sum).forEach(k=>{ sum[k]+= (t.totals[k]||0); });
+    oppSum.fga+=o.totals.fga; oppSum.fgm+=o.totals.fgm; oppSum.p3m+=o.totals.p3m; oppSum.oreb+=o.totals.oreb;
+    oppSum.dreb+=o.totals.dreb; oppSum.fta+=o.totals.fta; oppSum.tov+=o.totals.tov; oppSum.pts+=o.totals.pts;
+    if(t.score>o.score) wins++; else losses++;
+  });
+  const poss = sum.fga - sum.oreb + sum.tov + 0.44*sum.fta;
+  const oppPoss = oppSum.fga - oppSum.oreb + oppSum.tov + 0.44*oppSum.fta;
+  const ff = {
+    efg_pct: sum.fga? (sum.fgm+0.5*sum.p3m)/sum.fga*100 : 0,
+    tov_pct: poss? sum.tov/poss*100 : 0,
+    ft_rate: sum.fga? sum.fta/sum.fga*100 : 0,
+    ortg: poss? sum.pts/poss*100 : 0,
+    drtg: oppPoss? oppSum.pts/oppPoss*100 : 0,
+    oreb: sum.oreb, dreb: sum.dreb,
+    poss: Math.round(poss/entries.length*10)/10,
+  };
+  const oppFf = {
+    efg_pct: oppSum.fga? (oppSum.fgm+0.5*oppSum.p3m)/oppSum.fga*100 : 0,
+    tov_pct: oppPoss? oppSum.tov/oppPoss*100 : 0,
+    ft_rate: oppSum.fga? oppSum.fta/oppSum.fga*100 : 0,
+    ortg: oppPoss? oppSum.pts/oppPoss*100 : 0,
+    oreb: oppSum.oreb, dreb: oppSum.dreb,
+  };
+  return {sum, oppSum, ff, oppFf, wins, losses, games: entries.length};
+}
+
+function renderSeasonOverview(){
+  const {sum, ff, oppFf, wins, losses, games} = seasonTotalsRaw();
+  return `<div class="card">
+    <h2>${state.team} — Season</h2>
+    <div class="desc">${games} game${games===1?'':'s'} tracked · Record ${wins}-${losses}</div>
+    <div class="tilerow">
+      <div class="tile"><div class="eyebrow">Record</div><div class="v num">${wins}-${losses}</div></div>
+      <div class="tile"><div class="eyebrow">Pace (poss/gm)</div><div class="v num">${ff.poss}</div></div>
+      <div class="tile"><div class="eyebrow">ORtg</div><div class="v num">${ff.ortg.toFixed(1)}</div></div>
+      <div class="tile"><div class="eyebrow">DRtg</div><div class="v num">${ff.drtg.toFixed(1)}</div></div>
+      <div class="tile"><div class="eyebrow">Net Rating</div><div class="v num" style="color:${(ff.ortg-ff.drtg)>=0?'var(--good)':'var(--bad)'}">${sign(ff.ortg-ff.drtg)}</div></div>
+      <div class="tile"><div class="eyebrow">eFG%</div><div class="v num">${ff.efg_pct.toFixed(1)}</div></div>
+      <div class="tile"><div class="eyebrow">TOV%</div><div class="v num">${ff.tov_pct.toFixed(1)}</div></div>
+      <div class="tile"><div class="eyebrow">Total Pts</div><div class="v num">${sum.pts} <small>additive</small></div></div>
+    </div>
+    <div class="desc" style="margin-top:14px;">Totals below are additive (summed across all tracked games); rates (eFG%, TOV%, ORtg, DRtg) are recomputed from the summed raw counts, which is the statistically correct way to combine games — not an average of per-game percentages.</div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>${state.team} — Offense vs Defense (Season)</h2>
+    <div class="desc">Offense = this team's own four factors across all tracked games. Defense = what opponents did against this team over the same games.</div>
+    ${fourFactorsBlock(ff, oppFf, 'Offense', 'Defense (allowed)')}
+  </div>`;
+}
+
+function seasonPlayerRows(teamName, vs){
+  let entries = teamName ? TEAM_MAP.get(teamName) : seasonGames();
+  if(vs) entries = filterVsAbove(entries);
+  const agg = {};
+  entries.forEach(e=>{
+    const g=GAMES[e.gi], t=g.teams[e.tno];
+    t.players.forEach(p=>{
+      if(!agg[p.name]) agg[p.name] = {name:p.name, full_name:p.full_name||p.name, pos:p.pos, shirt:'', games:0, starterGames:0, sec:0,
+        pts:0,fgm:0,fga:0,p3m:0,p3a:0,ftm:0,fta:0,oreb:0,dreb:0,reb:0,ast:0,stl:0,blk:0,tov:0,pf:0,pm:0,
+        paint:0,fastbreak:0,secondchance:0};
+      const a = agg[p.name];
+      const [m,s] = (p.min||'0:00').split(':').map(Number);
+      a.sec += m*60+(s||0);
+      a.games += 1; if(p.starter) a.starterGames+=1;
+      if(p.shirt!==undefined && p.shirt!==null && p.shirt!=='') a.shirt = p.shirt; // keep latest jersey # (games processed chronologically)
+      ['pts','fgm','fga','p3m','p3a','ftm','fta','oreb','dreb','reb','ast','stl','blk','tov','pf','pm',
+       'paint','fastbreak','secondchance'].forEach(k=>{ a[k]+=p[k]||0; });
+    });
+  });
+  return Object.values(agg).map(a=>{
+    const minTotal = a.sec/60;
+    const mpgNum = minTotal/a.games;
+    const isBench = a.starterGames < a.games/2;
+    const per36 = minTotal>0 ? (36/minTotal) : 0;
+    const ts_pct = (a.fga+0.44*a.fta)>0 ? a.pts/(2*(a.fga+0.44*a.fta))*100 : 0;
+    const efg_pct = a.fga>0 ? (a.fgm+0.5*a.p3m)/a.fga*100 : 0;
+    return {...a, min: minTotal.toFixed(1), mpg: mpgNum.toFixed(2), ppg:(a.pts/a.games).toFixed(2),
+      rpg:(a.reb/a.games).toFixed(2), orpg:(a.oreb/a.games).toFixed(2), drpg:(a.dreb/a.games).toFixed(2),
+      apg:(a.ast/a.games).toFixed(2), spg:(a.stl/a.games).toFixed(2), bpg:(a.blk/a.games).toFixed(2),
+      topg:(a.tov/a.games).toFixed(2), pfpg:(a.pf/a.games).toFixed(2), pmpg:(a.pm/a.games).toFixed(2),
+      fg_pct: a.fga? (a.fgm/a.fga*100).toFixed(2): '0.00', p3_pct: a.p3a? (a.p3m/a.p3a*100).toFixed(2): '0.00',
+      ft_pct: a.fta? (a.ftm/a.fta*100).toFixed(2): '0.00',
+      fgm_fga:`${a.fgm}-${a.fga}`, p3m_p3a:`${a.p3m}-${a.p3a}`, ftm_fta:`${a.ftm}-${a.fta}`,
+      gp_gs:`${a.games}-${a.starterGames}`, ortr:`${a.oreb}-${a.reb}`,
+      ortr_pg:`${(a.oreb/a.games).toFixed(2)}-${(a.reb/a.games).toFixed(2)}`,
+      fg_pg:`${(a.fgm/a.games).toFixed(2)}-${(a.fga/a.games).toFixed(2)}`,
+      p3_pg:`${(a.p3m/a.games).toFixed(2)}-${(a.p3a/a.games).toFixed(2)}`,
+      ft_pg:`${(a.ftm/a.games).toFixed(2)}-${(a.fta/a.games).toFixed(2)}`,
+      /* advanced: shooting efficiency, ball control, per-36 rates, shot profile, PBP-derived scoring splits */
+      ts_pct: ts_pct.toFixed(2), efg_pct: efg_pct.toFixed(2),
+      ast_to: a.tov>0 ? (a.ast/a.tov).toFixed(2) : (a.ast>0?'∞':'0.00'),
+      p3a_rate: a.fga? (a.p3a/a.fga*100).toFixed(2) : '0.00', ft_rate: a.fga? (a.fta/a.fga*100).toFixed(2) : '0.00',
+      pts_p36: (a.pts*per36).toFixed(2), reb_p36: (a.reb*per36).toFixed(2), ast_p36: (a.ast*per36).toFixed(2),
+      stl_p36: (a.stl*per36).toFixed(2), blk_p36: (a.blk*per36).toFixed(2), tov_p36: (a.tov*per36).toFixed(2),
+      paint_pg: (a.paint/a.games).toFixed(2), fastbreak_pg: (a.fastbreak/a.games).toFixed(2), secondchance_pg: (a.secondchance/a.games).toFixed(2),
+      _bench: isBench, min_sort:minTotal, 'min_sort__disp': minTotal.toFixed(2),
+      /* starters first, ordered by MPG desc, then bench ordered by MPG desc */
+      order_key: (isBench ? 0 : 100000) + mpgNum };
+  });
+}
+
+function boxAdvancedCols(withTeam){
+  const lead = withTeam ? [['team','Team'],['full_name','Player'],['shirt','#'],['pos','Pos']] : [['full_name','Player'],['shirt','#'],['pos','Pos']];
+  return [...lead, ['gp_gs','GP-GS'], ['mpg','MPG'], ['ts_pct','TS%'], ['efg_pct','eFG%'],
+    ['p3a_rate','3PAr'], ['ft_rate','FTr'], ['ast_to','AST/TO'],
+    ['pts_p36','PTS/36'], ['reb_p36','REB/36'], ['ast_p36','AST/36'], ['stl_p36','STL/36'], ['blk_p36','BLK/36'], ['tov_p36','TOV/36'],
+    ['paint_pg','PAINT/G'], ['fastbreak_pg','FB/G'], ['secondchance_pg','2CH/G'], ['pmpg','+/-PG']];
+}
+
+/* Shared box-score column spec — used on the Team Hub Season Box Score (Totals / Per Game)
+   and the Player Stats page (Totals / Per Game), so column set + order matches everywhere. */
+function boxTotalsCols(withTeam){
+  const lead = withTeam ? [['team','Team'],['full_name','Player'],['shirt','#'],['pos','Pos']] : [['full_name','Player'],['shirt','#'],['pos','Pos']];
+  return [...lead, ['gp_gs','GP-GS'], ['min_sort','MIN'], ['pts','PTS'], ['fgm_fga','FGM-A'], ['fg_pct','FG%'],
+    ['p3m_p3a','3PM-A'], ['p3_pct','3P%'], ['ftm_fta','FTM-A'], ['ft_pct','FT%'], ['ortr','OR-TR'],
+    ['ast','AST'], ['tov','TOV'], ['stl','STL'], ['blk','BLK'], ['pf','PF'], ['pm','+/-']];
+}
+function boxPerGameCols(withTeam){
+  const lead = withTeam ? [['team','Team'],['full_name','Player'],['shirt','#'],['pos','Pos']] : [['full_name','Player'],['shirt','#'],['pos','Pos']];
+  return [...lead, ['gp_gs','GP-GS'], ['mpg','MPG'], ['ppg','PPG'], ['fg_pg','FGM-A'], ['fg_pct','FG%'],
+    ['p3_pg','3PM-A'], ['p3_pct','3P%'], ['ft_pg','FTM-A'], ['ft_pct','FT%'], ['ortr_pg','OR-TRPG'],
+    ['apg','APG'], ['topg','TOVPG'], ['spg','SPG'], ['bpg','BPG'], ['pfpg','PFPG'], ['pmpg','+/-PG']];
+}
+
+function allPlayersRows(vs){
+  const rows = [];
+  TEAM_NAMES.forEach(teamName=>{
+    seasonPlayerRows(teamName, vs).forEach(r=>{ r.team = teamName; rows.push(r); });
+  });
+  return rows;
+}
+
+function renderPlayersTotals(){
+  const rows = allPlayersRows();
+  const cols = boxTotalsCols(true);
+  return `<div class="card"><h2>Player Stats — Totals</h2>
+    <div class="desc">Every player on every tracked team, season totals (additive across all tracked games). Ordered starters to bench, by minutes per game. Team and Player columns stay pinned while scrolling. Click any column header to sort.</div>
+    ${sortableTable('playerstotals', cols, rows, 'order_key', -1, true)}</div>`;
+}
+
+function renderPlayersPerGame(){
+  const rows = allPlayersRows();
+  const cols = boxPerGameCols(true);
+  return `<div class="card"><h2>Player Stats — Per Game</h2>
+    <div class="desc">Every player on every tracked team, per-game averages and shooting percentages recomputed from summed raw counts. Ordered starters to bench, by minutes per game. Team and Player columns stay pinned while scrolling. Click any column header to sort.</div>
+    ${sortableTable('playerspergame', cols, rows, 'order_key', -1, true)}</div>`;
+}
+
+function renderPlayersAdvanced(){
+  const rows = allPlayersRows(state.vsAbove);
+  const cols = boxAdvancedCols(true);
+  return `<div class="card"><h2>Player Stats — Advanced</h2>
+    <div class="desc">TS% true shooting, eFG% effective FG, 3PAr/FTr shot-profile rates, AST/TO ratio, per-36 counting stats, and paint/fastbreak/2nd-chance points per game — straight from the play-by-play. Everything is recomputed from summed season totals, not averaged per-game percentages. Ordered starters to bench, by minutes per game. Team and Player columns stay pinned while scrolling. Sort any column.</div>
+    ${vsAboveBar()}
+    ${rows.length ? sortableTable('playersadvanced', cols, rows, 'order_key', -1, true) : '<div class="desc">No games against a team above .500 yet.</div>'}</div>`;
+}
+
+function renderSeasonBoxTotals(){
+  const rows = seasonPlayerRows();
+  const cols = boxTotalsCols(false);
+  return `<div class="card"><h2>Season Box Score — Totals</h2>
+    <div class="desc">Season totals, additive across all tracked games. Ordered starters to bench, by minutes per game. Sort any column.</div>
+    ${sortableTable('seasonboxtotals', cols, rows, 'order_key', -1)}</div>`;
+}
+
+function renderSeasonBoxPerGame(){
+  const rows = seasonPlayerRows();
+  const cols = boxPerGameCols(false);
+  return `<div class="card"><h2>Season Box Score — Per Game</h2>
+    <div class="desc">Per-game averages and shooting percentages, recomputed from summed raw counts across all tracked games. Ordered starters to bench, by minutes per game. Sort any column.</div>
+    ${sortableTable('seasonboxpergame', cols, rows, 'order_key', -1)}</div>`;
+}
+
+function renderSeasonBoxAdvanced(){
+  const rows = seasonPlayerRows(undefined, state.vsAbove);
+  const cols = boxAdvancedCols(false);
+  return `<div class="card"><h2>Season Box Score — Advanced</h2>
+    <div class="desc">TS%, eFG%, 3PAr/FTr shot-profile rates, AST/TO ratio, per-36 counting stats, and paint/fastbreak/2nd-chance points per game — straight from the play-by-play, recomputed from summed season totals. Ordered starters to bench, by minutes per game. Sort any column.</div>
+    ${vsAboveBar(`${filterVsAbove(seasonGames()).length} of ${seasonGames().length} games.`)}
+    ${rows.length ? sortableTable('seasonboxadvanced', cols, rows, 'order_key', -1) : '<div class="desc">No games against a team above .500 yet.</div>'}</div>`;
+}
+
+/* Aggregates raw lineup stints across any set of {gi,tno} entries — used for one team's
+   season lineups, and (with every team's entries) for the league-wide lineup rankings. */
+function aggregateLineupRows(entries, includeTeam){
+  const agg = {};
+  const keys = ['fgm','fga','3pm','3pa','ftm','fta','oreb','dreb','ast','tov','stl','blk','pfouls',
+                'opp_fgm','opp_fga','opp_3pm','opp_3pa','opp_ftm','opp_fta','opp_tov','opp_oreb','opp_dreb',
+                'opp_ast','opp_stl','opp_blk','opp_pf',
+                'paint','opp_paint','fastbreak','opp_fastbreak','secondchance','opp_secondchance'];
+  entries.forEach(e=>{
+    const g=GAMES[e.gi]; const list = g.lineups[e.tno]||[];
+    const teamName = g.teams[e.tno].name;
+    list.forEach(l=>{
+      const key = (includeTeam?teamName+'|':'') + l.players.join('|');
+      if(!agg[key]) agg[key] = {players: l.players, team: teamName, min:0, pf:0, pa:0, ...Object.fromEntries(keys.map(k=>[k,0]))};
+      const a = agg[key];
+      a.min += l.min; a.pf += l.pf; a.pa += l.pa;
+      keys.forEach(k=>{ a[k]+= l[k]||0; });
+    });
+  });
+  return Object.values(agg).map(a=>{
+    const net = a.pf-a.pa;
+    const poss_for = a.fga - a.oreb + a.tov + 0.44*a.fta;
+    const poss_against = a.opp_fga - a.opp_oreb + a.opp_tov + 0.44*a.opp_fta;
+    const efg = a.fga? (a.fgm+0.5*a['3pm'])/a.fga*100 : 0;
+    const oefg = a.opp_fga? (a.opp_fgm+0.5*a.opp_3pm)/a.opp_fga*100 : 0;
+    const ortg = poss_for? a.pf/poss_for*100 : 0;
+    const drtg = poss_against? a.pa/poss_against*100 : 0;
+    return {players_s:a.players.join(' · '), team: a.team, min:Math.round(a.min*10)/10, pf:a.pf, pa:a.pa, net,
+      net_per40: a.min? Math.round(net/a.min*40*10)/10 : 0,
+      poss_for: Math.round(poss_for*10)/10, poss_against: Math.round(poss_against*10)/10,
+      ortg: Math.round(ortg*10)/10, drtg: Math.round(drtg*10)/10, netrtg: Math.round((ortg-drtg)*10)/10,
+      efg_pct: Math.round(efg*10)/10, opp_efg_pct: Math.round(oefg*10)/10,
+      fgm:a.fgm, fga:a.fga, '3pm':a['3pm'], '3pa':a['3pa'], ftm:a.ftm, fta:a.fta,
+      oreb:a.oreb, dreb:a.dreb, reb:a.oreb+a.dreb, ast:a.ast, tov:a.tov, stl:a.stl, blk:a.blk, pfouls:a.pfouls,
+      opp_fgm:a.opp_fgm, opp_fga:a.opp_fga, opp_3pm:a.opp_3pm, opp_3pa:a.opp_3pa,
+      opp_ftm:a.opp_ftm, opp_fta:a.opp_fta, opp_tov:a.opp_tov,
+      opp_oreb:a.opp_oreb, opp_dreb:a.opp_dreb, opp_reb:a.opp_oreb+a.opp_dreb,
+      opp_ast:a.opp_ast, opp_stl:a.opp_stl, opp_blk:a.opp_blk, opp_pf:a.opp_pf,
+      paint:a.paint, opp_paint:a.opp_paint, fastbreak:a.fastbreak, opp_fastbreak:a.opp_fastbreak,
+      secondchance:a.secondchance, opp_secondchance:a.opp_secondchance, _bench:false};
+  });
+}
+function seasonLineupRows(vs){ return aggregateLineupRows(vs ? filterVsAbove(seasonGames()) : seasonGames(), false); }
+function leagueLineupRows(){
+  const all = [];
+  GAMES.forEach((g,gi)=>{ ['1','2'].forEach(tno=>all.push({gi,tno})); });
+  return aggregateLineupRows(all, true);
+}
+
+function renderSeasonLineups(){
+  const minFilter = state.seasonLineupMinFilter||0;
+  const sub = state.seasonLineupSubTab || 'offense';
+  const vsOn = sub==='advanced' && state.vsAbove;
+  const list = tagLineupStrengths(seasonLineupRows(vsOn).filter(l=>l.min>=minFilter));
+  const cols = lineupColsFor(sub);
+  return `<div class="card"><h2>Season Lineups (${LINEUP_TABS_SUB.find(t=>t.id===sub).label})</h2>
+    <div class="desc">Every five-man combination this team has used, aggregated across all tracked games (additive minutes and raw stats; rates recomputed from the sums). ${LINEUP_SUB_DESC[sub]} Green badges flag top-quartile paint scoring, rebounding, and 3PT volume; red badges flag bottom-quartile shooting/rebounding or top-quartile turnovers and paint points allowed. Filter by minimum minutes played, sort any column, or export a PDF to share with other coaches.</div>
+    ${lineupSubTabHTML(sub, 'seasonlineupsub')}
+    ${sub==='advanced' ? vsAboveBar(`${filterVsAbove(seasonGames()).length} of ${seasonGames().length} games.`) : ''}
+    ${lineupsToolbar('seasonLineupMinFilter', 'seasonlineups', `${state.team} — Season Lineups (${LINEUP_TABS_SUB.find(t=>t.id===sub).label})`, `Additive across all tracked games · min ${minFilter}m`)}
+    ${list.length ? sortableTable('seasonlineups', cols, list, 'min', -1) : '<div class="desc">No lineups meet this minutes filter.</div>'}</div>`;
+}
+
+function renderSeasonOnOff(){
+  const entries = seasonGames();
+  const agg = {};
+  entries.forEach(e=>{
+    const g=GAMES[e.gi]; const data = g.onoff[e.tno]||{};
+    Object.entries(data).forEach(([name,v])=>{
+      if(!agg[name]) agg[name] = {min:0, net:0};
+      agg[name].min += v.on_min; agg[name].net += v.on_net;
+    });
+  });
+  const maxAbs = Math.max(1, ...Object.values(agg).map(v=> v.min? Math.abs(v.net/v.min*40):0));
+  const rows = Object.entries(agg).map(([name,v])=>[name, v.min? v.net/v.min*40 : 0, v.min]).sort((a,b)=>b[1]-a[1]);
+  const html = rows.map(([name,per40,min])=>{
+    const pct = Math.min(100, Math.abs(per40)/maxAbs*45);
+    const cls = per40>=0?'pos':'neg';
+    return `<div class="oobar-row"><div>${name}</div>
+      <div class="oobar"><div class="mid"></div><div class="bar ${cls}" style="width:${pct}%"></div></div>
+      <div class="num" style="text-align:right;color:${per40>=0?'var(--good)':'var(--bad)'}">${sign(per40)}</div>
+      <div class="mn">${min.toFixed(1)}m</div></div>`;
+  }).join('');
+  return `<div class="card"><h2>Season On-Court Net Rating (per 40)</h2>
+    <div class="desc">Aggregated across all tracked games — total point differential over total minutes on court, per player.</div>${html}</div>`;
+}
+
+function renderSeasonReco(){
+  const entries = seasonGames();
+  const blocks = entries.map(e=>{
+    const g=GAMES[e.gi], rec = g.recommendations && g.recommendations[e.tno];
+    if(!rec) return '';
+    const opp = g.teams[otherTno(e.tno)].name;
+    return `<div class="card"><h2>${g.date} vs ${opp}</h2>${recoBlock(rec)}</div>`;
+  }).join('');
+  return blocks || '<div class="card"><div class="desc">No recommendations recorded yet.</div></div>';
+}
+
+/* ---------- RANKINGS PAGE (cross-team, season totals) ---------- */
+const RANK_STAT_GROUPS = {
+  totals: [
+    {key:'gp', label:'GP', higher:null},
+    {key:'pts_tot', label:'PTS', higher:true}, {key:'opp_pts_tot', label:'OPP PTS', higher:false}, {key:'margin_tot', label:'MARGIN', higher:true},
+    {key:'fgm_tot', label:'FGM', higher:true}, {key:'fga_tot', label:'FGA', higher:null},
+    {key:'p3m_tot', label:'3PM', higher:true}, {key:'p3a_tot', label:'3PA', higher:null},
+    {key:'ftm_tot', label:'FTM', higher:true}, {key:'fta_tot', label:'FTA', higher:null},
+    {key:'reb_tot', label:'REB', higher:true}, {key:'oreb_tot', label:'OREB', higher:true}, {key:'dreb_tot', label:'DREB', higher:true},
+    {key:'ast_tot', label:'AST', higher:true}, {key:'stl_tot', label:'STL', higher:true}, {key:'blk_tot', label:'BLK', higher:true},
+    {key:'tov_tot', label:'TOV', higher:false}, {key:'pf_tot', label:'PF', higher:false},
+  ],
+  pergame: [
+    {key:'gp', label:'GP', higher:null},
+    {key:'ppg', label:'PPG', higher:true}, {key:'opp_ppg', label:'OPP PPG', higher:false}, {key:'margin', label:'MARGIN/G', higher:true},
+    {key:'fg_pct', label:'FG%', higher:true}, {key:'p3_pct', label:'3P%', higher:true}, {key:'ft_pct', label:'FT%', higher:true},
+    {key:'rpg', label:'RPG', higher:true}, {key:'orpg', label:'ORPG', higher:true}, {key:'drpg', label:'DRPG', higher:true},
+    {key:'apg', label:'APG', higher:true}, {key:'spg', label:'SPG', higher:true}, {key:'bpg', label:'BPG', higher:true},
+    {key:'topg', label:'TOPG', higher:false}, {key:'pfpg', label:'PFPG', higher:false},
+  ],
+  adv_off: [
+    {key:'gp', label:'GP', higher:null},
+    {key:'ortg', label:'ORTG', higher:true}, {key:'efg_pct', label:'eFG%', higher:true}, {key:'tov_pct', label:'TOV%', higher:false},
+    {key:'orb_pct', label:'ORB%', higher:true}, {key:'ft_rate', label:'FT RATE', higher:true}, {key:'pace', label:'PACE', higher:null},
+  ],
+  adv_def: [
+    {key:'gp', label:'GP', higher:null},
+    {key:'drtg', label:'DRTG', higher:false}, {key:'opp_efg_pct', label:'OPP eFG%', higher:false}, {key:'def_tov_pct', label:'DEF TOV%', higher:true},
+    {key:'drb_pct', label:'DRB%', higher:true}, {key:'opp_ft_rate', label:'OPP FT RATE', higher:false},
+    {key:'spg', label:'SPG', higher:true}, {key:'bpg', label:'BPG', higher:true}, {key:'pfpg', label:'PFPG', higher:false},
+  ],
+};
+const RANK_GROUP_DESC = {
+  totals: 'Season totals (additive across every tracked game) for each team.',
+  pergame: 'Per-game averages and shooting percentages for each team.',
+  adv_off: 'Offensive efficiency and shot-profile metrics, computed from summed raw totals across each team’s games.',
+  adv_def: 'Defensive efficiency and opponent shot-profile metrics — what each team allows, computed the same additive way.',
+};
+
+function teamSeasonProfile(teamName, vs){
+  let entries = TEAM_MAP.get(teamName);
+  if(vs) entries = filterVsAbove(entries);
+  if(!entries.length) return {team: teamName, gp: 0};
+  const sum = {pts:0,fgm:0,fga:0,p3m:0,p3a:0,ftm:0,fta:0,oreb:0,dreb:0,reb:0,ast:0,stl:0,blk:0,tov:0,pf:0};
+  const oppSum = {fga:0,fgm:0,p3m:0,oreb:0,dreb:0,fta:0,tov:0,pts:0};
+  entries.forEach(e=>{
+    const g=GAMES[e.gi], t=g.teams[e.tno], o=g.teams[otherTno(e.tno)];
+    Object.keys(sum).forEach(k=>{ sum[k]+= (t.totals[k]!==undefined?t.totals[k]:(k==='pts'?t.totals.pts:0)); });
+    oppSum.fga+=o.totals.fga; oppSum.fgm+=o.totals.fgm; oppSum.p3m+=o.totals.p3m; oppSum.oreb+=o.totals.oreb;
+    oppSum.dreb+=o.totals.dreb; oppSum.fta+=o.totals.fta; oppSum.tov+=o.totals.tov; oppSum.pts+=o.totals.pts;
+  });
+  const gp = entries.length;
+  const poss = sum.fga - sum.oreb + sum.tov + 0.44*sum.fta;
+  const oppPoss = oppSum.fga - oppSum.oreb + oppSum.tov + 0.44*oppSum.fta;
+  const ortg = poss? sum.pts/poss*100 : 0;
+  const drtg = oppPoss? oppSum.pts/oppPoss*100 : 0;
+  return {
+    team: teamName, gp,
+    pts_tot: sum.pts, opp_pts_tot: oppSum.pts, margin_tot: sum.pts-oppSum.pts,
+    fgm_tot: sum.fgm, fga_tot: sum.fga, p3m_tot: sum.p3m, p3a_tot: sum.p3a, ftm_tot: sum.ftm, fta_tot: sum.fta,
+    reb_tot: sum.reb, oreb_tot: sum.oreb, dreb_tot: sum.dreb, ast_tot: sum.ast, stl_tot: sum.stl, blk_tot: sum.blk, tov_tot: sum.tov, pf_tot: sum.pf,
+    ppg: sum.pts/gp, opp_ppg: oppSum.pts/gp, margin: (sum.pts-oppSum.pts)/gp,
+    fg_pct: sum.fga? sum.fgm/sum.fga*100:0, p3_pct: sum.p3a? sum.p3m/sum.p3a*100:0, ft_pct: sum.fta? sum.ftm/sum.fta*100:0,
+    rpg: sum.reb/gp, orpg: sum.oreb/gp, drpg: sum.dreb/gp, apg: sum.ast/gp, spg: sum.stl/gp, bpg: sum.blk/gp, topg: sum.tov/gp, pfpg: sum.pf/gp,
+    efg_pct: sum.fga? (sum.fgm+0.5*sum.p3m)/sum.fga*100:0,
+    tov_pct: poss? sum.tov/poss*100:0,
+    orb_pct: (sum.oreb+oppSum.dreb)? sum.oreb/(sum.oreb+oppSum.dreb)*100:0,
+    ft_rate: sum.fga? sum.fta/sum.fga*100:0,
+    pace: gp? poss/gp : 0,
+    ortg, drtg, netrtg: ortg-drtg,
+    opp_efg_pct: oppSum.fga? (oppSum.fgm+0.5*oppSum.p3m)/oppSum.fga*100:0,
+    def_tov_pct: oppPoss? oppSum.tov/oppPoss*100:0,
+    drb_pct: (sum.dreb+oppSum.oreb)? sum.dreb/(sum.dreb+oppSum.oreb)*100:0,
+    opp_ft_rate: oppSum.fga? oppSum.fta/oppSum.fga*100:0,
+  };
+}
+
+/* Generic rank-badge builder — used for team, player and lineup rankings alike.
+   idField picks the unique key per row (team name, player name, or lineup label). */
+function buildRankBadgedRows(rows, idField, statDefs){
+  const n = rows.length;
+  const ranks = {};
+  statDefs.forEach(sd=>{
+    if(sd.higher===null) return;
+    const sorted = [...rows].sort((a,b)=> sd.higher ? ((b[sd.key]||0)-(a[sd.key]||0)) : ((a[sd.key]||0)-(b[sd.key]||0)));
+    const m = new Map();
+    sorted.forEach((r,i)=>m.set(r[idField], i+1));
+    ranks[sd.key] = m;
+  });
+  function badge(id, key){
+    const m = ranks[key];
+    if(!m) return '';
+    const r = m.get(id);
+    const cls = r===1 ? 'rank-1' : (r===n ? 'rank-last' : 'rank-mid');
+    return `<span class="rankbadge ${cls}">${r}</span>`;
+  }
+  const outRows = rows.map(row0=>{
+    const row = {...row0};
+    statDefs.forEach(sd=>{
+      const v = row[sd.key]||0;
+      const decimals = (sd.key==='gp' || sd.key.endsWith('_tot')) ? 0 : 2;
+      const vs = (typeof v === 'number') ? v.toFixed(decimals) : v;
+      row[sd.key+'__disp'] = sd.higher===null ? vs : `${vs}${badge(row0[idField], sd.key)}`;
+    });
+    return row;
+  });
+  return {rows: outRows, n};
+}
+
+function renderRankings(){
+  const isAdv = state.rankTab==='adv_off' || state.rankTab==='adv_def';
+  const vsOn = isAdv && state.vsAbove;
+  const profiles = TEAM_NAMES.map(n=>teamSeasonProfile(n, vsOn)).filter(p=>p.gp>0);
+  const statDefs = RANK_STAT_GROUPS[state.rankTab] || RANK_STAT_GROUPS.totals;
+  const {rows, n} = buildRankBadgedRows(profiles, 'team', statDefs);
+  rows.forEach(row=>{ row['team__disp'] = row.team; row._bench=false; });
+  const cols = [['team','Team'], ...statDefs.map(sd=>[sd.key, sd.label])];
+  const defaultSort = state.rankTab==='adv_def' ? 'drtg' : (state.rankTab==='adv_off' ? 'ortg' : (state.rankTab==='pergame' ? 'margin' : 'margin_tot'));
+  const defaultDir = state.rankTab==='adv_def' ? 1 : -1; // DRTG: lower (ascending) is best
+  return `<div class="card">
+    <h2>League Rankings — ${RANK_TABS.find(t=>t.id===state.rankTab).label}</h2>
+    <div class="desc">${RANK_GROUP_DESC[state.rankTab]} Green badge = best in group, red = worst (rank out of ${n}). Click any column header to sort.</div>
+    ${isAdv ? vsAboveBar(`${n} team${n===1?'':'s'} with at least one such game; GP shows how many.`) : ''}
+    ${rows.length ? sortableTable('rankingstable_'+state.rankTab, cols, rows, defaultSort, defaultDir) : '<div class="desc">No games against a team above .500 yet.</div>'}
+  </div>
+  ${state.rankTab==='adv_off' || state.rankTab==='adv_def' ? `<div class="card">
+    <h2>Four Factors — Side by Side</h2>
+    <div class="desc">eFG%, TOV%, ORB%, and FT Rate for every tracked team.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+      ${profiles.map(p=>`<div>
+        <div class="eyebrow" style="margin-bottom:8px;">${p.team}</div>
+        ${ffRow('eFG%', p.efg_pct, 70, 'a')}
+        ${ffRow('TOV%', p.tov_pct, 30, 'a')}
+        ${ffRow('ORB%', p.orb_pct, 50, 'a')}
+        ${ffRow('FT Rate', p.ft_rate, 50, 'a')}
+      </div>`).join('')}
+    </div>
+  </div>` : ''}`;
+}
+
+function renderStandings(){
+  const {rows, above} = computeStandings();
+  rows.forEach(r=>{
+    r._bench = false;
+    r.team__disp = `<span style="color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-right:6px;">${r.rank}</span>${r.team}`;
+    r.pct__disp = fmtRecPct(r.pct);
+    r.home = r.home_pct===null ? -1 : r.home_pct;  r.home__disp = `${r.hw}-${r.hl}`;
+    r.home_pct__disp = fmtRecPct(r.home_pct);      r.home_pct = r.home_pct===null ? -1 : r.home_pct;
+    r.away = r.away_pct===null ? -1 : r.away_pct;  r.away__disp = `${r.aw}-${r.al}`;
+    r.away_pct__disp = fmtRecPct(r.away_pct);      r.away_pct = r.away_pct===null ? -1 : r.away_pct;
+    r.vs = r.vs_pct===null ? -1 : r.vs_pct;        r.vs__disp = (r.vw+r.vl) ? `${r.vw}-${r.vl}` : '—';
+    r.vs_pct__disp = fmtRecPct(r.vs_pct);          r.vs_pct = r.vs_pct===null ? -1 : r.vs_pct;
+    r.ppg__disp = r.ppg.toFixed(1); r.opp_ppg__disp = r.opp_ppg.toFixed(1);
+    r.diff__disp = (r.diff>0?'+':'') + r.diff.toFixed(1);
+  });
+  const cols = [['team','Team'],['gp','GP'],['w','W'],['l','L'],['pct','PCT'],
+    ['home','HOME'],['home_pct','HOME %'],['away','AWAY'],['away_pct','AWAY %'],
+    ['vs','vs >.500'],['vs_pct','vs >.500 %'],['ppg','PF/G'],['opp_ppg','PA/G'],['diff','DIFF/G'],['strk','STRK']];
+  const names = [...above];
+  return `<div class="card">
+    <h2>League Standings</h2>
+    <div class="desc">Win-loss record for every team, built from the games tracked in this hub (a team may have played more games than are loaded here). Ordered by win %, then point differential. HOME and AWAY are each team's record in games it hosted or visited; "vs &gt;.500" is the record against opponents whose overall record is currently above .500 (${names.length ? names.join(', ') : 'no team yet'}). Click any column header to sort; sort by PCT to restore the standings order.</div>
+    ${sortableTable('standingstable', cols, rows, 'rank', 1)}
+  </div>`;
+}
+
+const PLAYER_RANK_STATS = [
+  {key:'games', label:'GP', higher:null},
+  {key:'ppg', label:'PPG', higher:true}, {key:'rpg', label:'RPG', higher:true}, {key:'apg', label:'APG', higher:true},
+  {key:'spg', label:'SPG', higher:true}, {key:'bpg', label:'BPG', higher:true}, {key:'topg', label:'TOPG', higher:false},
+  {key:'fg_pct_n', label:'FG%', higher:true}, {key:'p3_pct_n', label:'3P%', higher:true}, {key:'ft_pct_n', label:'FT%', higher:true},
+  {key:'ts_pct_n', label:'TS%', higher:true}, {key:'efg_pct_n', label:'eFG%', higher:true},
+  {key:'ast_to_n', label:'AST/TO', higher:true}, {key:'pmpg', label:'+/-PG', higher:true},
+];
+function renderPlayerRankings(){
+  const minFilter = state.leaguePlayerMinFilter||0;
+  const rows0 = allPlayersRows().filter(r=>r.min_sort>=minFilter).map(r=>({...r,
+    fg_pct_n:+r.fg_pct, p3_pct_n:+r.p3_pct, ft_pct_n:+r.ft_pct, ts_pct_n:+r.ts_pct, efg_pct_n:+r.efg_pct,
+    ast_to_n: r.ast_to==='∞' ? 99 : +r.ast_to, pmpg:+r.pmpg, ppg:+r.ppg, rpg:+r.rpg, apg:+r.apg, spg:+r.spg, bpg:+r.bpg, topg:+r.topg,
+  }));
+  const {rows, n} = buildRankBadgedRows(rows0, 'name', PLAYER_RANK_STATS);
+  rows.forEach(r=>{ r._bench=false; });
+  const cols = [['team','Team'],['full_name','Player'],['shirt','#'],['pos','Pos'], ...PLAYER_RANK_STATS.map(sd=>[sd.key, sd.label])];
+  return `<div class="card">
+    <h2>League Rankings — Player Rankings</h2>
+    <div class="desc">Every player on every tracked team, ranked on the core per-game and efficiency stats (recomputed from summed season totals). Green badge = best in group, red = worst (rank out of ${n}). Set a minimum total minutes to filter out small samples.</div>
+    ${lineupsToolbar('leaguePlayerMinFilter', 'playerrankingstable', 'League — Player Rankings', `min ${minFilter} total minutes`)}
+    ${rows.length ? sortableTable('playerrankingstable', cols, rows, 'ppg', -1, true) : '<div class="desc">No players meet this minutes filter.</div>'}
+  </div>`;
+}
+
+const LINEUP_RANK_STATS = [
+  {key:'min', label:'MIN', higher:null}, {key:'net', label:'+/-', higher:true},
+  {key:'net_per40', label:'NET/40', higher:true}, {key:'ortg', label:'ORtg', higher:true}, {key:'drtg', label:'DRtg', higher:false},
+  {key:'efg_pct', label:'eFG%', higher:true}, {key:'opp_efg_pct', label:'OPP eFG%', higher:false}, {key:'ts_pct', label:'TS%', higher:true},
+  {key:'orb_pct', label:'ORB%', higher:true}, {key:'drb_pct', label:'DRB%', higher:true}, {key:'tov_pct', label:'TOV%', higher:false},
+  {key:'paint_p40', label:'PAINT/40', higher:true}, {key:'reb_p40', label:'REB/40', higher:true}, {key:'p3m_p40', label:'3PM/40', higher:true},
+];
+function renderLineupRankings(){
+  const minFilter = state.leagueLineupMinFilter||0;
+  const rows0 = tagLineupStrengths(leagueLineupRows().filter(l=>l.min>=minFilter));
+  const {rows, n} = buildRankBadgedRows(rows0, 'players_s', LINEUP_RANK_STATS);
+  rows.forEach(r=>{ r._bench=false; });
+  const cols = [['team','Team'],['players_s','Lineup'],['tags','Strengths'], ...LINEUP_RANK_STATS.map(sd=>[sd.key, sd.label])];
+  return `<div class="card">
+    <h2>League Rankings — Lineup Rankings</h2>
+    <div class="desc">Every five-man unit from every tracked team, in one ranked table — net rating, ORtg/DRtg, shooting, and the rates behind the green (strength) and red (weakness) badges. Set a minimum minutes threshold to filter out tiny samples. Rank badge: green = best in group, red = worst (rank out of ${n}).</div>
+    ${lineupsToolbar('leagueLineupMinFilter', 'lineuprankingstable', 'League — Lineup Rankings', `min ${minFilter}m`)}
+    ${rows.length ? sortableTable('lineuprankingstable', cols, rows, 'net_per40', -1, true) : '<div class="desc">No lineups meet this minutes filter.</div>'}
+  </div>`;
+}
+
+
+/* ---------- render ---------- */
+function render(){
+  buildControls();
+  buildTabs();
+  const app = document.getElementById('app');
+  if(state.page==='rankings'){
+    if(state.rankTab==='standings'){
+      app.innerHTML = renderStandings();
+    } else if(state.rankTab==='players'){
+      app.innerHTML = renderPlayerRankings();
+      wireLineupsToolbar(app, 'leaguePlayerMinFilter');
+    } else if(state.rankTab==='lineups'){
+      app.innerHTML = renderLineupRankings();
+      wireLineupsToolbar(app, 'leagueLineupMinFilter');
+    } else {
+      app.innerHTML = renderRankings();
+    }
+    wireVsAbove(app);
+    document.getElementById('footnote').innerHTML =
+      'Standings and rankings are computed only from the games tracked in this hub (additive across all tracked games per team), so a team that has played more games than are loaded here will show a shorter record. Ranks recompute automatically as more games are added.';
+    return;
+  }
+  if(state.page==='players'){
+    app.innerHTML = state.playersTab==='pergame' ? renderPlayersPerGame() : (state.playersTab==='advanced' ? renderPlayersAdvanced() : renderPlayersTotals());
+    wireVsAbove(app);
+    document.getElementById('footnote').innerHTML =
+      'Player Stats spans every team with a tracked game. Totals are additive across games; Per Game recomputes rates from summed raw counts, not an average of per-game percentages.';
+    return;
+  }
+  let html = '';
+  if(state.scope==='game'){
+    const {gi, tno} = curEntry();
+    const g = GAMES[gi];
+    if(state.tab==='overview') html = renderOverview(g, tno);
+    else if(state.tab==='box') html = renderBox(g, tno);
+    else if(state.tab==='advanced') html = renderAdvanced(g, tno);
+    else if(state.tab==='quarters') html = renderQuarters(g, tno);
+    else if(state.tab==='lineups') html = renderLineups(g, tno);
+    else if(state.tab==='onoff') html = renderOnOff(g, tno);
+    else if(state.tab==='flow') html = renderFlow(g, tno);
+    else if(state.tab==='reco') html = renderReco(g, tno);
+    app.innerHTML = html;
+    wireToggle(app,'box','boxTeam'); wireToggle(app,'adv','advTeam'); wireToggle(app,'lineups','lineupTeam');
+    wireToggle(app,'onoff','onoffTeam'); wireToggle(app,'box2','boxTeam');
+    if(state.tab==='lineups'){ wireLineupsToolbar(app, 'lineupMinFilter'); wireToggle(app,'lineupsub','lineupSubTab'); }
+  } else {
+    if(state.tab==='overview') html = renderSeasonOverview();
+    else if(state.tab==='boxtotals') html = renderSeasonBoxTotals();
+    else if(state.tab==='boxpergame') html = renderSeasonBoxPerGame();
+    else if(state.tab==='boxadv') html = renderSeasonBoxAdvanced();
+    else if(state.tab==='lineups') html = renderSeasonLineups();
+    else if(state.tab==='onoff') html = renderSeasonOnOff();
+    else if(state.tab==='reco') html = renderSeasonReco();
+    app.innerHTML = html;
+    if(state.tab==='lineups'){ wireLineupsToolbar(app, 'seasonLineupMinFilter'); wireToggle(app,'seasonlineupsub','seasonLineupSubTab'); }
+    wireVsAbove(app);
+  }
+  document.getElementById('footnote').innerHTML =
+    'Source: FIBA LiveStats play-by-play, reprocessed event-by-event (possessions, substitutions, scoring plays) to derive advanced, lineup, on/off and recommendation data not published by the feed itself. Rate stats from small samples (single games, short lineup stints) are noisy — read them alongside minutes played.';
+}
+
+render();
+</script>
+
+
