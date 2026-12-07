@@ -7,7 +7,10 @@ import requests
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PIPE = os.path.join(ROOT, 'pipeline'); CACHE = os.path.join(ROOT, 'data', 'games'); SITE = os.path.join(ROOT, 'site')
 sys.path.insert(0, PIPE)
-import assemble
+import assemble, sched, synergy_ingest, tags_ingest, extras, proc
+import csv
+DOMTEAM = {'dupanthers.com':'Davenport','gvsulakers.com':'Grand Valley State','lssulakers.com':'Lake Superior State','michigantechhuskies.com':'Michigan Tech','nmuwildcats.com':'Northern Michigan','parksiderangers.com':'Wisconsin-Parkside','pnwathletics.com':'Purdue Northwest','rooseveltlakers.com':'Roosevelt','svsucardinals.com':'Saginaw Valley State','wsuathletics.com':'Wayne State'}
+SCHEDULE = []
 
 SEASON = '2026-27'
 GLIAC_SITES = ['dupanthers.com','gvsulakers.com','lssulakers.com','michigantechhuskies.com','nmuwildcats.com',
@@ -31,8 +34,21 @@ def fetch(url, tries=3):
 def box_links(dom):
     h = fetch(f'https://{dom}/sports/mens-basketball/schedule/{SEASON}')
     if not h: print('  schedule unavailable:', dom); return []
+    if dom in DOMTEAM:
+        try: SCHEDULE.extend(sched.parse(h, DOMTEAM[dom]))
+        except Exception as e: print('  schedule parse failed:', dom, repr(e)[:100])
     paths = set(re.findall(r'href="([^"]*/stats/%s/[^"]*/boxscore/\d+)"' % SEASON, h))
     return sorted('https://%s%s' % (dom, p) for p in paths)
+
+def write_tag_sheet(fp, gid, g):
+    """Create a blank possession-tagging sheet for a new game (never overwrites one that staff already filled in)."""
+    out = os.path.join(ROOT, 'data', 'tag_sheets', gid + '.csv')
+    if os.path.exists(out): return
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    r = proc.process(proc.parse_game(fp))
+    rows = extras.sheet_rows(r, gid, g['iso'], lambda n: (assemble.canon(n) or (n,))[0])
+    with open(out, 'w', encoding='utf8', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 
 def main():
     os.makedirs(CACHE, exist_ok=True); os.makedirs(SITE, exist_ok=True)
@@ -45,8 +61,8 @@ def main():
             jp = os.path.join(CACHE, gid + '.json'); sp = os.path.join(CACHE, gid + '.skip')
             if os.path.exists(jp):
                 try:
-                    d0 = datetime.date.fromisoformat(json.load(open(jp))['iso'])
-                    if (datetime.date.today() - d0).days > 4: continue   # old game: final, never re-fetch
+                    cj = json.load(open(jp)); d0 = datetime.date.fromisoformat(cj['iso'])
+                    if 'extras' in cj and (datetime.date.today() - d0).days > 4: continue   # old game: final, never re-fetch
                 except Exception:
                     continue
             if os.path.exists(sp):
@@ -65,11 +81,14 @@ def main():
                 g = assemble.build(fp)
             except Exception as e:
                 print('  parse failed:', u, repr(e)[:120]); shutil.rmtree(tmp); continue
-            shutil.rmtree(tmp)
             if not any(g['teams'][t]['gliac'] for t in '12'):
+                shutil.rmtree(tmp)
                 json.dump({'u': u, 'n': [g['teams'][t]['name'] for t in '12'], 't': datetime.datetime.now(datetime.timezone.utc).isoformat()}, open(sp, 'w'))
                 print('  skipped (no GLIAC team):', u, [g['teams'][t]['name'] for t in '12']); continue
             if os.path.exists(sp): os.remove(sp)
+            try: write_tag_sheet(fp, gid, g)
+            except Exception as e: print('  tag sheet failed:', gid, repr(e)[:100])
+            shutil.rmtree(tmp)
             old_txt = open(jp).read() if os.path.exists(jp) else ''
             txt = json.dumps(g, separators=(',', ':'))
             if txt != old_txt:
@@ -84,6 +103,16 @@ def main():
     G = sorted(games.values(), key=lambda x: (x['iso'], x['game_id']))
     json.dump(G, open(os.path.join(PIPE, 'games_raw.json'), 'w'), separators=(',', ':'))
     print(len(G), 'games total,', new, 'new')
+    # schedule, Synergy exports and filled tag sheets -> small JSON files embedded in the page
+    seen = set(); sch = []
+    for r_ in SCHEDULE:
+        k = (r_['team'], r_['date'], r_['opp'])
+        if k not in seen: seen.add(k); sch.append(r_)
+    old_sch = os.path.join(PIPE, 'schedule.json')
+    if sch or not os.path.exists(old_sch): json.dump(sch, open(old_sch, 'w'), separators=(',', ':'))
+    os.makedirs(os.path.join(ROOT, 'data', 'synergy'), exist_ok=True)
+    json.dump(synergy_ingest.ingest(os.path.join(ROOT, 'data', 'synergy'), sched.gliac_name), open(os.path.join(PIPE, 'syn.json'), 'w'), separators=(',', ':'))
+    json.dump(tags_ingest.ingest(os.path.join(ROOT, 'data', 'tag_sheets')), open(os.path.join(PIPE, 'tags.json'), 'w'), separators=(',', ':'))
     subprocess.check_call([sys.executable, os.path.join(PIPE, 'finalize.py')])
     subprocess.check_call([sys.executable, os.path.join(PIPE, 'patch.py')])
     page = open(os.path.join(PIPE, 'app_full.html'), encoding='utf8').read()

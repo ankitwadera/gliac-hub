@@ -1,6 +1,7 @@
 import sys, json, glob, re, datetime, collections
 import os; D=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.insert(0,D)
 from proc import *
+import extras
 
 CANON = {  # box name -> (canonical, code)
  'Lake Superior St.':('Lake Superior State','LSSU'), 'Grand Valley St.':('Grand Valley State','GVSU'), 'Ferris St.':('Ferris State','FSU'),
@@ -171,7 +172,7 @@ def build(path):
     gid = re.sub(r'^.*raw/', '', path).replace('.html', '')
     return {'game_id': gid, 'date': d.strftime('%b %-d, %Y') if d else '', 'iso': d.isoformat() if d else '', 'venue': g['site'], 'periods': nper,
             'teams': out_teams, 'quarters': quarters, 'lineups': lineups, 'onoff': onoff, 'quarter_player': qplayer, 'scoring_log': slog,
-            'pace': pace, 'margin_timeline': tl, 'recommendations': {}}
+            'pace': pace, 'margin_timeline': tl, 'recommendations': {}, 'extras': extras.compute(r)}
 
 def plen_p(p): return 1200 if p <= 2 else 300
 

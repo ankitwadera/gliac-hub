@@ -106,6 +106,7 @@ rep("/* ---------- render ---------- */\nfunction render(){", rosterfn + "\n/* -
 rep("  if(state.page==='players'){\n    app.innerHTML = state.playersTab", "  if(state.page==='roster'){\n    app.innerHTML = renderRoster();\n    document.getElementById('footnote').innerHTML = 'Rosters are from each school\\'s official men\\'s basketball roster page (Ferris State\\'s site could not be retrieved).';\n    return;\n  }\n  if(state.page==='players'){\n    app.innerHTML = state.playersTab")
 exec(open(D+'part2.py').read())
 exec(open(D+'part3.py').read())
+exec(open(D+'part4.py').read())
 G = open(D+'games.json').read()
 assert 'let ' not in '' 
 out = s.replace('__GAME_DATA__', G)
