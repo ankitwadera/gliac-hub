@@ -43,7 +43,20 @@ def main():
         for u in links:
             gid = '%s_%s' % (dom.split('.')[0], u.rsplit('/', 1)[1])
             jp = os.path.join(CACHE, gid + '.json'); sp = os.path.join(CACHE, gid + '.skip')
-            if os.path.exists(jp) or os.path.exists(sp): continue
+            if os.path.exists(jp):
+                try:
+                    d0 = datetime.date.fromisoformat(json.load(open(jp))['iso'])
+                    if (datetime.date.today() - d0).days > 4: continue   # old game: final, never re-fetch
+                except Exception:
+                    continue
+            if os.path.exists(sp):
+                # A skipped game (no GLIAC team found) is re-checked for 14 days, in case the school posted
+                # the box score before it was final or with placeholder team names.
+                try:
+                    t0 = datetime.datetime.fromisoformat(json.load(open(sp))['t'])
+                    if (datetime.datetime.now(datetime.timezone.utc) - t0).days >= 14: continue
+                except Exception:
+                    pass  # old-format skip file: re-check once and rewrite it
             html = fetch(u)
             if not html or 'play-by-play' not in html: print('  not ready:', u); continue
             tmp = tempfile.mkdtemp(); os.makedirs(tmp + '/raw')
@@ -53,8 +66,14 @@ def main():
             except Exception as e:
                 print('  parse failed:', u, repr(e)[:120]); shutil.rmtree(tmp); continue
             shutil.rmtree(tmp)
-            if not any(g['teams'][t]['gliac'] for t in '12'): open(sp, 'w').write(u); continue
-            json.dump(g, open(jp, 'w'), separators=(',', ':')); new += 1; print('  + new game', gid, g['date'])
+            if not any(g['teams'][t]['gliac'] for t in '12'):
+                json.dump({'u': u, 'n': [g['teams'][t]['name'] for t in '12'], 't': datetime.datetime.now(datetime.timezone.utc).isoformat()}, open(sp, 'w'))
+                print('  skipped (no GLIAC team):', u, [g['teams'][t]['name'] for t in '12']); continue
+            if os.path.exists(sp): os.remove(sp)
+            old_txt = open(jp).read() if os.path.exists(jp) else ''
+            txt = json.dumps(g, separators=(',', ':'))
+            if txt != old_txt:
+                open(jp, 'w').write(txt); new += 1; print('  + new/updated game', gid, g['date'])
             time.sleep(1)
     # combine cached games, dedupe games that appear on both teams' sites
     games = {}

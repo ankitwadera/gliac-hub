@@ -9,6 +9,13 @@ CANON = {  # box name -> (canonical, code)
  'Roosevelt':('Roosevelt','RU'), 'Northern Mich.':('Northern Michigan','NMU'),
 }
 GLIAC = [v[0] for v in CANON.values()]
+def canon(name):
+    n = (name or '').strip()
+    if n in CANON: return CANON[n]
+    # tolerate prefixes/suffixes such as "S Ferris St." or "SUP Lake Superior St."
+    for k in sorted(CANON, key=len, reverse=True):
+        if re.search(r'(^|\s)' + re.escape(k) + r'(\s|$)', n): return CANON[k]
+    return None
 r1 = lambda x: round(x + 1e-9, 1)
 def div(a, b): return a / b if b else 0.0
 
@@ -25,7 +32,7 @@ def build(path):
     T = r['T']; nper = r['nper']
     teams = {}
     for tno, tm in T.items():
-        nm_ = CANON.get(tm['name'])
+        nm_ = canon(tm['name'])
         teams[tno] = {'name': nm_[0] if nm_ else tm['name'], 'code': nm_[1] if nm_ else tm['code'], 'gliac': bool(nm_)}
     tot = {t: dict(T[t]['tot']) for t in '12'}
     # fix team totals using box totals (authoritative)
